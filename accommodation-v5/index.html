@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>贵州省住宿业综合监测大屏 · 第五版 · 星级饭店监测</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="readability.css">
+  <link rel="stylesheet" href="gt-design.css">
+  <link rel="stylesheet" href="directory.css">
+</head>
+<body>
+  <main class="screen" id="screen">
+    <header class="topbar">
+      <div class="system-mark"><span>公开演示 · 酒店及企业名称已脱敏</span><em>ACCOMMODATION INTELLIGENCE · V5</em></div>
+      <div class="title"><small>供给 · 接待 · 客源 · 流动 · 消费</small><h1>贵州省住宿业综合监测大屏</h1></div>
+      <div class="clock"><span>数据最后更新</span><strong>2026-08-16</strong></div>
+    </header>
+
+    <section class="commandbar">
+      <nav><span>住宿业综合监测</span><i>/</i><strong id="currentRegionLabel">贵阳市</strong><i>/</i><span id="coverage"></span></nav>
+      <form id="filterForm">
+        <label><span>统计日期</span><input id="startDate" type="date" value="2026-08-10" required max="2026-08-16" min="2026-08-10"></label>
+        <i>至</i>
+        <label><input id="endDate" type="date" value="2026-08-16" required max="2026-08-16" min="2026-08-10"></label>
+        <label><span>区域</span><select id="regionFilter"><option value="全省">全省</option><option value="贵阳市" selected>贵阳市</option><option value="遵义市">遵义市</option><option value="安顺市">安顺市</option><option value="黔东南州">黔东南州</option><option value="黔南州">黔南州</option><option value="毕节市">毕节市</option><option value="铜仁市">铜仁市</option><option value="六盘水市">六盘水市</option><option value="黔西南州">黔西南州</option></select></label>
+        <label><span>住宿类型</span><select id="typeFilter"><option value="全部类型">全部类型</option><option value="酒店">酒店</option><option value="民宿">民宿</option><option value="客栈及其他">客栈及其他</option></select></label>
+        <button type="submit">应用筛选</button>
+      </form>
+    </section>
+
+    <section class="layout">
+      <aside class="left-stack">
+        <article class="panel supply-panel">
+          <header><span>01</span><h2>住宿供给资源</h2><button type="button" id="classify">分类经营 →</button></header>
+          <div class="panel-body" id="supplyContent"></div>
+        </article>
+
+        <article class="panel trend-panel">
+          <header><span>02</span><h2 id="trendTitle">日接待人次趋势</h2><div class="tabs" data-tab-group="period"><button class="active" data-tab="day">日</button><button data-tab="month">月</button><button data-tab="year">年</button></div></header>
+          <div class="trend-head"><span id="trendCompare"></span><div class="trend-legend"><span class="reception">接待人次</span><span class="occupancy">入住率</span></div></div>
+          <div class="trend-metrics" id="trendMetrics"></div>
+          <div class="trend-scroll" id="trendScroll"><div class="trend-canvas" id="trendCanvas"><svg id="trendChart" viewBox="0 0 520 122" role="img" aria-label="接待人次与入住率趋势"></svg><div class="trend-axis" id="trendAxis"></div></div></div>
+        </article>
+
+        <article class="panel structure-panel">
+          <header><span>03</span><h2>星级旅游饭店价格趋势</h2><div class="tabs" data-tab-group="operation"><button class="active" data-tab="price">星级</button><button data-tab="bands">价格带</button></div></header>
+          <div class="panel-body" id="operationContent"></div>
+        </article>
+      </aside>
+
+      <section class="center-stack">
+        <section class="kpis center-kpis" id="kpis"></section>
+        <article class="map-panel">
+          <header><div><span>04 / SPATIAL MONITORING</span><h2 id="mapTitle">星级饭店分布</h2></div><div class="map-controls"><button type="button" id="mapBack" disabled>返回上一级</button><small id="mapHint">点击市州下钻 · 点击空白返回</small></div></header>
+          <div class="map-stage">
+            <svg id="map" viewBox="0 0 820 430" role="img" aria-label="星级饭店分布地图"><g id="geoRegions"></g><g id="mapLabels"></g></svg>
+            <div class="heat-legend"><span>住宿热度</span><i></i><em>低</em><em>高</em></div>
+          </div>
+          <footer><span id="mapInsight"></span><div id="mapRanking"></div></footer>
+        </article>
+        <article class="panel" id="countyPrices"><header><span>05</span><h2>区县报价排名</h2><small>贵阳星级饭店 · 元/间夜</small><button id="allPrices">查看详情 →</button></header><div id="countyRows"></div></article>
+      </section>
+
+      <aside class="right-stack">
+        <article class="panel guest-panel">
+          <header class="guest-header"><span>06</span><h2>住客画像</h2><div class="guest-tab-groups"><div class="tabs guest-tabs" data-tab-group="guestView"><button class="active" data-tab="source">客源结构</button><button data-tab="demographic">性别年龄</button><button data-tab="preference">入住时段偏好</button></div></div></header>
+          <div class="panel-body" id="guestContent"></div>
+        </article>
+
+        <article class="panel opportunity-panel">
+          <header><span>07</span><h2 id="opportunityTitle">各市州平均住宿时长</h2><small id="opportunityScope">全省住宿游客</small></header>
+          <div class="panel-body" id="opportunityContent"></div>
+        </article>
+
+        <article class="panel route-panel">
+          <header><span>08</span><h2 id="routeTitle">热门跨市住宿路径</h2><small id="routeScope">全省跨市住宿客流 TOP 9</small><button type="button" id="routeDetail">查看详情 →</button></header>
+          <div id="routes"></div>
+        </article>
+      </aside>
+    </section>
+
+    <footer class="screen-footer"><span>顶部为星级样本 · 住宿消费估算：同店同日最低报价 × 入住人次 ÷ 2 后累加，缺报不计 ｜ 02、价格带、分类经营及 06–08 为示例</span><span id="scopeSummary"></span></footer>
+  </main>
+
+  <dialog id="routeDialog">
+    <section class="detail-dialog"><button id="closeRouteDialog" class="close" type="button">×</button><span class="eyebrow">VISITOR ROUTE DETAIL</span><h2 id="routeDialogTitle">游客住宿路径详情</h2><p id="routeDialogScope"></p><div id="routeDialogBody"></div></section>
+  </dialog>
+
+  <script src="guizhou-city-data.js"></script>
+  <script src="guizhou-county-data.js"></script>
+  <dialog id="directory" aria-labelledby="dirTitle">
+    <div class="dir-head"><div><small>贵州  /  住宿供给资源</small><h2 id="dirTitle">酒店名录</h2></div><div id="periodLabel"></div><button data-dismiss aria-label="关闭名录">×</button></div>
+    <div class="filters">
+      <label>名录<select id="kind"><option value="base">贵阳全部酒店</option><option value="firms">贵阳规上酒店</option><option value="stars">星级酒店</option></select></label>
+      <label>市州<select id="cityScope"></select></label><label>区县<select id="district"></select></label>
+      <label>星级<select id="grade"><option value="">全部星级</option><option value="any">已列入星级名录</option><option>五星级</option><option>四星级</option><option>三星级</option><option>二星级</option><option>一星级</option></select></label>
+      <label>数据<select id="available"><option value="">全部状态</option><option value="price">有报价</option><option value="full">连续有报价</option><option value="guest">有入住</option><option value="both">同日有报价和入住</option><option value="none">无日数据</option><option value="matched">已匹配 ID</option><option>无正价</option><option>门店待核</option><option>缺市州对照</option><option>未定位门店</option></select></label>
+      <label class="query">搜索<input id="query" type="search" placeholder="酒店或企业编号"></label>
+      <button id="resetDir">重置</button>
+    </div>
+    <div id="totals"></div>
+    <div id="book"><div class="hotel-line columns"><span>酒店 / 企业名称</span><span>市州 / 区县</span><span>星级</span><span>客房数</span><span>入住人次</span><span>报价走势</span><span>均价（元）</span><span></span></div><div id="records"></div></div>
+    <div class="dir-bottom"><span id="sourceNote"></span><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+  </dialog>
+  <script src="inventory.js"></script>
+  <script src="stars.js"></script>
+  <script src="app.js"></script>
+  <script src="directory.js"></script>
+</body>
+</html>

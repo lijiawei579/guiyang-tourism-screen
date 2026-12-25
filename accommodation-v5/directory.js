@@ -40,18 +40,55 @@ const cityStars=()=>catalogs.stars.filter(t=>province()||activeFilters.region===
 const sameArea=(d,c)=>!c||d===c||!!d&&c.startsWith(d.replace(/县$/,''))&&d.endsWith('县')&&c.endsWith('自治县')
 const localRows=kind=>catalogs[kind].filter(t=>(province()||t.city===activeFilters.region)&&sameArea(t.d,currentDistrict()))
 const sumGuests=a=>a.reduce((n,t)=>n+(t.visits||0),0)
+const priceScale=[
+ [300,'低于 300','#166ec4'],[500,'300 – 499','#039bbd'],
+ [700,'500 – 699','#0ab497'],[900,'700 – 899','#e2a036'],
+ [Infinity,'900 及以上','#ed644a'],[null,'暂无报价','#24405a']
+]
+// Place labels outside the dense urban core, keeping their anchors on the actual districts.
+const priceAnchors={'观山湖区':[222,311],'白云区':[222,179],'云岩区':[644,264],'南明区':[635,330],'乌当区':[629,199]}
 function updateSampleMap(){
- const values=[]
- for(const path of $$('.city-region,.county-region')){
-  const {city,county}=path.dataset
-  const n=cityStars().filter(t=>city?t.city===city:sameArea(t.d,county)).length
-  values.push([city||county,n])
-  path.style.setProperty('--city-color',`hsl(${208-26*Math.min(n/(province()?58:12),1)} 79% ${22+Math.min(27,n*(province()?0.47:2.2))}%)`)
+ const days=inScope(),rows=cityStars().map(t=>numbers(t,days))
+ const areas=[],labels=$$('#mapLabels text')
+ const scope=currentDistrict()||activeFilters.region
+ $('#mapTitle').textContent=activeFilters.region+'星级饭店价格地图'
+ $('#map').setAttribute('aria-label',$('#mapTitle').textContent+'，每日最低报价均值，元/间夜')
+ $('#priceLegend').innerHTML='<strong>均价 · 元/间夜</strong>'+priceScale.map(([,name,color])=>
+   `<span><i style="background:${color}"></i>${name}</span>`).join('')
+ for(const path of $$('#geoRegions path')){
+   const {city,county}=path.dataset,name=city||county
+   const group=summary(rows.filter(t=>city?t.city===city:sameArea(t.d,county)))
+   const {avg,has,n}=group
+   areas.push({name,...group})
+   const band=avg==null?priceScale.at(-1):priceScale.find(([max])=>avg<max)
+   path.style.setProperty('--city-color',band[2])
+   const label=labels.find(el=>(el.dataset.city||el.dataset.label)===name)
+   const hint=avg==null?name+' · 暂无有效报价':name+' · '+cost(avg)+' 元/间夜 · '+has+' 家 · '+n+' 条报价'
+   for(const el of [path,label]){
+     el.setAttribute('aria-label',hint)
+     const title=document.createElementNS('http://www.w3.org/2000/svg','title')
+     title.textContent=hint
+     el.append(title)
+   }
+   if(avg==null)continue
+   const x=Number(label.getAttribute('x')),y=Number(label.getAttribute('y'))
+   const anchor=gy()&&priceAnchors[name]
+   const [tx,ty]=anchor||[x,y-6]
+   if(anchor){
+     const end=tx+(tx<x?42:-42)
+     $('#mapLabels').insertAdjacentHTML('afterbegin',`<path class="price-leader" d="M${x} ${y} L${end} ${ty+3} H${tx}"/>`)
+   }
+   label.setAttribute('x',tx)
+   label.setAttribute('y',ty)
+   label.classList.add('priced')
+   label.insertAdjacentHTML('beforeend',`<tspan x="${tx}" dy="20" ${city?`data-city="${city}"`:`data-label="${county}"`}>¥${cost(avg)}</tspan>`)
  }
- $('#mapTitle').textContent=(province()?'全省':activeFilters.region)+'星级饭店分布'
- $('.heat-legend span').textContent='名录家数'
- $('#mapInsight').textContent=(currentDistrict()||activeFilters.region)+' · 星级饭店 '+localRows('stars').length+' 家'
- $('#mapRanking').innerHTML=values.sort((a,b)=>b[1]-a[1]).slice(0,4).map(([d,n],i)=>`<span class="rank-chip"><b>0${i+1}</b>${d} ${n}家</span>`).join('')
+ const active=summary(rows.filter(t=>sameArea(t.d,currentDistrict())))
+ const covered=areas.filter(a=>a.has)
+ $('#mapInsight').textContent=scope+' · '+(active.n?'样本均价 ¥'+cost(active.avg)+' / 间夜':'暂无有效报价')
+ $('#mapRanking').textContent=active.n?active.has+' 家 · '+active.n+' 条有效报价':''
+ if(!currentDistrict())$('#mapRanking').textContent+=
+    (active.n?' ｜ ':'')+covered.length+'/'+areas.length+(province()?' 个市州':' 个区县')+'有报价'
 }
 function spark(a,indices=inScope()){
   const nums=a.filter(v=>v!=null)

@@ -109,6 +109,18 @@
 #kpis .kpi strong{font-size:28px}
 #kpis .kpi span,.clock span{font-size:16px}
 #kpis .kpi-consumption strong{color:var(--gold)}
+#priceLegend{position:absolute;left:18px;bottom:16px;display:grid;gap:8px;padding:12px 14px;background:#051d32e6;border:1px solid #235073;font-size:14px;color:#d3e8f7;pointer-events:none}
+#priceLegend strong{color:#96e7f3;font-weight:500;margin-bottom:2px}
+#priceLegend span{display:flex;align-items:center;gap:9px}
+#priceLegend i{width:15px;height:10px;border-radius:2px}
+#geoRegions path{fill-opacity:.9;stroke:#62cde4;stroke-opacity:.66}
+#geoRegions path:hover,#geoRegions .is-selected{fill-opacity:1;stroke:#ffed98;stroke-width:2.5;stroke-opacity:1}
+#mapLabels .city-label{font-size:15px}
+#mapLabels .priced{fill:white;font-weight:700;font-size:16px;stroke-width:4px}
+#mapLabels .priced tspan{fill:#ffe39a;font:700 18px Bahnschrift,sans-serif;pointer-events:all;cursor:pointer}
+#mapLabels .price-leader{fill:none;stroke:#80efff;stroke-width:1.2;pointer-events:none}
+#mapInsight{font-size:16px;color:#71f2e1}
+.map-panel #mapRanking{font-size:15px;color:#accfdf}
 #kpis .kpi-consumption:before{border-color:var(--gold)}
 #mapLabels .city-label{cursor:pointer;pointer-events:all}
 .screen-footer{font-size:14px}

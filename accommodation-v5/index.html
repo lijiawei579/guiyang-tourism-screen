@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="readability.css">
   <link rel="stylesheet" href="gt-design.css">
-  <link rel="stylesheet" href="directory.css">
+  <link rel="stylesheet" href="directory.css?v=price1">
 </head>
 <body>
   <main class="screen" id="screen">
@@ -52,10 +52,10 @@
       <section class="center-stack">
         <section class="kpis center-kpis" id="kpis"></section>
         <article class="map-panel">
-          <header><div><span>04 / SPATIAL MONITORING</span><h2 id="mapTitle">星级饭店分布</h2></div><div class="map-controls"><button type="button" id="mapBack" disabled>返回上一级</button><small id="mapHint">点击市州下钻 · 点击空白返回</small></div></header>
+          <header><div><span>04 / HOTEL PRICES</span><h2 id="mapTitle">全省星级饭店价格地图</h2></div><div class="map-controls"><button type="button" id="mapBack" disabled>返回上一级</button><small id="mapHint">点击市州下钻 · 点击空白返回</small></div></header>
           <div class="map-stage">
-            <svg id="map" viewBox="0 0 820 430" role="img" aria-label="星级饭店分布地图"><g id="geoRegions"></g><g id="mapLabels"></g></svg>
-            <div class="heat-legend"><span>住宿热度</span><i></i><em>低</em><em>高</em></div>
+            <svg id="map" viewBox="0 0 820 430" role="img" aria-label="星级饭店价格地图"><g id="geoRegions"></g><g id="mapLabels"></g></svg>
+            <div id="priceLegend"></div>
           </div>
           <footer><span id="mapInsight"></span><div id="mapRanking"></div></footer>
         </article>
@@ -106,6 +106,6 @@
   <script src="inventory.js"></script>
   <script src="stars.js"></script>
   <script src="app.js?v=overview2"></script>
-  <script src="directory.js?v=overview2"></script>
+  <script src="directory.js?v=price1"></script>
 </body>
 </html>

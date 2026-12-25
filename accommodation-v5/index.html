@@ -18,12 +18,12 @@
     </header>
 
     <section class="commandbar">
-      <nav><span>住宿业综合监测</span><i>/</i><strong id="currentRegionLabel">贵阳市</strong><i>/</i><span id="coverage"></span></nav>
+      <nav><span>住宿业综合监测</span><i>/</i><strong id="currentRegionLabel">全省</strong><i>/</i><span id="coverage"></span></nav>
       <form id="filterForm">
         <label><span>统计日期</span><input id="startDate" type="date" value="2026-08-10" required max="2026-08-16" min="2026-08-10"></label>
         <i>至</i>
         <label><input id="endDate" type="date" value="2026-08-16" required max="2026-08-16" min="2026-08-10"></label>
-        <label><span>区域</span><select id="regionFilter"><option value="全省">全省</option><option value="贵阳市" selected>贵阳市</option><option value="遵义市">遵义市</option><option value="安顺市">安顺市</option><option value="黔东南州">黔东南州</option><option value="黔南州">黔南州</option><option value="毕节市">毕节市</option><option value="铜仁市">铜仁市</option><option value="六盘水市">六盘水市</option><option value="黔西南州">黔西南州</option></select></label>
+        <label><span>区域</span><select id="regionFilter"><option value="全省" selected>全省</option><option value="贵阳市">贵阳市</option><option value="遵义市">遵义市</option><option value="安顺市">安顺市</option><option value="黔东南州">黔东南州</option><option value="黔南州">黔南州</option><option value="毕节市">毕节市</option><option value="铜仁市">铜仁市</option><option value="六盘水市">六盘水市</option><option value="黔西南州">黔西南州</option></select></label>
         <label><span>住宿类型</span><select id="typeFilter"><option value="全部类型">全部类型</option><option value="酒店">酒店</option><option value="民宿">民宿</option><option value="客栈及其他">客栈及其他</option></select></label>
         <button type="submit">应用筛选</button>
       </form>
@@ -32,7 +32,7 @@
     <section class="layout">
       <aside class="left-stack">
         <article class="panel supply-panel">
-          <header><span>01</span><h2>住宿供给资源</h2><button type="button" id="classify">分类经营 →</button></header>
+          <header><span>01</span><h2>住宿供给资源</h2><div class="tabs" id="supplyMode" role="group" aria-label="住宿供给视图"><button type="button" data-view="overview" class="active" aria-pressed="true">资源概览</button><button type="button" data-view="stats" aria-pressed="false">名录统计</button></div></header>
           <div class="panel-body" id="supplyContent"></div>
         </article>
 
@@ -105,7 +105,7 @@
   </dialog>
   <script src="inventory.js"></script>
   <script src="stars.js"></script>
-  <script src="app.js"></script>
-  <script src="directory.js"></script>
+  <script src="app.js?v=overview2"></script>
+  <script src="directory.js?v=overview2"></script>
 </body>
 </html>

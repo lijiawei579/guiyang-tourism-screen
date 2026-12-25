@@ -84,7 +84,7 @@ const dashboard = {
   }
 };
 
-const activeFilters = { county:'', region: '贵阳市', type: '全部类型', startDate: '2026-08-10', endDate: '2026-08-16' };
+const activeFilters = { county:'', region: '全省', type: '全部类型', startDate: '2026-08-10', endDate: '2026-08-16' };
 const activeTabs = { supply: 'hotel', period: 'day', operation: 'price', guestPanel: 'structure', guestStructure: 'source', guestSource: 'inside' };
 const mapDrill = {
   get level(){return activeFilters.county?'county':activeFilters.region==='全省'?'province':'city'},
@@ -268,8 +268,13 @@ $('#routeDialogBody').addEventListener('click',event=>{const city=event.target.c
 $('#closeRouteDialog').addEventListener('click',()=>$('#routeDialog').close());
 $('#routeDialog').addEventListener('click',event=>{if(event.target===$('#routeDialog'))$('#routeDialog').close();});
 
-let classified=false
-$('#classify').onclick=()=>{classified=!classified;renderSupply()}
+let supplyView='overview'
+$('#supplyMode').onclick=e=>{
+  const button=e.target.closest('[data-view]')
+  if(!button)return
+  supplyView=button.dataset.view
+  renderSupply()
+}
 $('#guestContent').onclick=e=>{
   const {sourceCity,sourceCounty}=e.target.closest('[data-source-city],[data-source-county]')?.dataset||{}
   if(sourceCity)navigate(sourceCity)

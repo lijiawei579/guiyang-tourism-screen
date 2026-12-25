@@ -61,9 +61,14 @@ function spark(a,indices=inScope()){
   return `<svg viewBox="0 0 116 32" aria-label="报价走势">${a.map((v,i)=>v==null?'':`${i&&a[i-1]!=null?`<line x1="${x(i-1)}" x2="${x(i)}" y1="${y(a[i-1])}" y2="${y(v)}" stroke="currentColor" stroke-width="1.9"/>`:''}<circle cx="${x(i)}" cy="${y(v)}" r="2.6" fill="currentColor"><title>8月${10+indices[i]}日：${v}元</title></circle>`).join('')}</svg>`
 }
 function renderSupply(){
- const show=classified||['民宿','客栈及其他'].includes(activeFilters.type)
- $('#classify').hidden=['民宿','客栈及其他'].includes(activeFilters.type)
- $('#classify').textContent=show?'返回资源概览':'分类经营 →'
+ const onlyOverview=['民宿','客栈及其他'].includes(activeFilters.type)
+ const show=onlyOverview||supplyView==='overview'
+ for(const button of $$('#supplyMode button')){
+   const active=button.dataset.view===(show?'overview':'stats')
+   button.classList.toggle('active',active)
+   button.setAttribute('aria-pressed',String(active))
+   button.disabled=onlyOverview&&!active
+ }
  $('#supplyContent').classList.toggle('show-directory',!show)
  if(show)return renderLegacySupply()
  const stars=localRows('stars'),days=inScope()
@@ -184,4 +189,4 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-book]')
  if(b)openDirectory(b.dataset.book,b.dataset.area||currentDistrict(),b.dataset.grade,b.dataset.state,b.dataset.cityname,b.hasAttribute("data-week")?fullWeek:inScope(),b.dataset.search)
 })
-navigate('贵阳市')
+navigate(activeFilters.region)

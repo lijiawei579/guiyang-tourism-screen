@@ -50,7 +50,7 @@ function updateSampleMap(){
  const days=inScope(),rows=cityStars().map(t=>numbers(t,days))
  const areas=[],labels=$$('#mapLabels text')
  const scope=currentDistrict()||activeFilters.region
- $('#mapTitle').textContent=activeFilters.region+'星级饭店价格地图'+(days.every(isSample)?'':' · 模拟')
+ $('#mapTitle').textContent=activeFilters.region+'星级饭店价格地图'
  $('#map').setAttribute('aria-label',$('#mapTitle').textContent+'，每日最低报价均值，元/间夜')
  $('#priceLegend').innerHTML='<strong>均价 · 元/间夜</strong>'+priceScale.map(([,name,color])=>
    `<span><i style="background:${color}"></i>${name}</span>`).join('')
@@ -84,7 +84,7 @@ function updateSampleMap(){
  }
  const active=summary(rows.filter(t=>sameArea(t.d,currentDistrict())))
  const covered=areas.filter(a=>a.has)
- $('#mapInsight').textContent=scope+' · '+(active.n?(days.every(isSample)?'样本均价 ¥':'推演均价 ¥')+cost(active.avg)+' / 间夜':'暂无有效报价')
+ $('#mapInsight').textContent=scope+' · '+(active.n?'均价 ¥'+cost(active.avg)+' / 间夜':'暂无有效报价')
  $('#mapRanking').textContent=active.n?active.has+' 家 · '+active.n+' 条有效报价':''
  if(!currentDistrict())$('#mapRanking').textContent+=
     (active.n?' ｜ ':'')+covered.length+'/'+areas.length+(province()?' 个市州':' 个区县')+'有报价'
@@ -122,13 +122,13 @@ function renderOperation(){
  const days=inScope(),rows=localRows('stars').map(t=>numbers(t,days))
  if(activeTabs.operation==='bands'){
    const content=$('#operationContent')
-    content.innerHTML = `<div class="price-list">${dashboard.price.map(([name, value]) => `<div class="price-row"><span>${name}</span><i style="--w:${value / 38 * 100}%"></i><strong>${value}%</strong></div>`).join('')}<div class="consumption-note">价格分布 · 同程示例数据</div></div>`;
+    content.innerHTML = `<div class="price-list">${dashboard.price.map(([name, value]) => `<div class="price-row"><span>${name}</span><i style="--w:${value / 38 * 100}%"></i><strong>${value}%</strong></div>`).join('')}<div class="consumption-note">各价格区间占比</div></div>`;
    return
  }
  $('#operationContent').innerHTML=`<div class="rate-grid">${gradeOptions.slice(0,3).map(s=>{
    const group=rows.filter(t=>t.grade===s),v=summary(group)
    return `<button data-book="stars" data-grade="${s}"><span>${s} <small>${v.has} 家</small></span><b>${cost(v.avg)}</b>${spark(days.map((_,j)=>{const a=group.map(t=>t.quotes[j]).filter(Boolean);return a.length?a.reduce((a,b)=>a+b)/a.length:null}))}</button>`
- }).join('')}</div><div class="rate-note">${days.length?(days.every(isSample)?'原表报价 · 元/间夜':'模拟均价 · 元/间夜'):'所选日期无报价'}<button data-book="stars" data-state="price">查看详情 →</button></div>`
+ }).join('')}</div><div class="rate-note">${days.length?'平均报价 · 元/间夜':'所选日期无报价'}<button data-book="stars" data-state="price">查看详情 →</button></div>`
 }
 function renderCountyPrices(){
  $('.center-stack').classList.add('with-prices')
@@ -168,7 +168,7 @@ function openDirectory(k,d='',g='',status='',city=province()?'':activeFilters.re
  syncCity(city,d)
 
  days=indices
- $('#periodLabel').textContent=days.length?`${days.every(isSample)?'原表样本':'含模拟数据'} ${daysGY[days[0]]} 至 ${daysGY[days.at(-1)]}`:'所选日期无日数据 · 仅展示名录'
+ $('#periodLabel').textContent=days.length?`${daysGY[days[0]]} 至 ${daysGY[days.at(-1)]}`:'所选日期无日数据 · 仅展示名录'
  refresh()
  if(!book.open)book.showModal()
 }
@@ -193,30 +193,172 @@ function refresh(){
  $('#sourceNote').textContent=({base:'基础库按门店 ID 统计，星级仅标注已匹配门店。',firms:'按限上企业统计，优先显示有报价或入住记录的企业。',stars:'全省276条去重为275家，福朋喜来登按五星计。未匹配不代表未营业。'})[kind.value]+' 零报价和缺报不计入均价。'
  page=0;drawPage()
 }
-function details(t){
- const info=t.status?'<p class="evidence">原表匹配：'+escapeText([t.status,'名录房量 '+(t.rooms||'—')+' 间',t.other?'基础库 '+t.other+' 间':'',t.hx?'航信 '+t.hx+' 间':'',t.ref].filter(Boolean).join('　·　'))+'</p>':''
- const detailRows=days.map((i,j)=>{
-   const raw=t.raw?.[i-sampleStart],q=t.quotes[j],g=t.guests[j]
-   const show=q??(isSample(i)&&raw===0?'零报价':raw==='缺报'?'缺报':'—')
-   return `<tr><td>${calendar[i]}</td><td>${isSample(i)?'原表':'模拟'}</td><td>${show}</td><td>${g??'—'}</td><td>${g!=null&&q?cost(g*q/2):'—'}</td></tr>`
- }).join('')
- return `<div class="daily"><p>${escapeText([t.alias&&t.alias!==t.name?t.alias:'',t.company,t.address].filter(Boolean).join(' · '))}</p>${info}<p>原表以外日期为模拟值，不代表该饭店实际经营情况。</p><section class="ledger"><table><thead><tr><th>日期</th><th>来源</th><th>最低报价 / 元</th><th>入住人次</th><th>估算消费 / 元</th></tr></thead><tbody>${detailRows}</tbody></table></section></div>`
+
+const hotelDialog=$('#hotelProfile')
+const hotelForm=$('#hotelDates')
+const fromHotel=$('#hotelStart'),toHotel=$('#hotelEnd')
+const hotelMetrics={
+  guests:{name:'入住人次',unit:'人次',color:'#43e6e2',format:countFmt},
+  rate:{name:'入住率',unit:'%',color:'#ffcf6c',format:v=>v.toFixed(1)},
+  price:{name:'日售价',unit:'元',color:'#78b9ff',format:cost}
 }
+let chosenHotel,hotelRange,hotelData=[],hotelMetric='guests',pointIndex=-1,hotelCoords
+function hotelPicture(t){
+  const photo=$('#hotelPhoto')
+  const uri=t.photo||window.hotelPhotos?.[[t.city,t.d,t.name].join('|')]
+  const draw=()=>{
+    const seed=seedOf(t.name)
+    const building=(x,y,w)=>{
+      let windows=''
+      for(let j=0;j*11<133-y;j++)for(let i=0;10*i<w-10;i++){
+        const lit=(i*7+j*13+seed)%11<4
+        windows+=`<rect x="${x+5+10*i}" y="${y+5+j*11}" width="6" height="7" fill="${lit?'#ffe1a1':'#72c0db'}" opacity="${lit ? .94 : .45}"/>`
+      }
+      return `<rect x="${x}" y="${y}" width="${w}" height="${145-y}" fill="url(#towerGlass)"/><path d="M${x} ${y}l16 -6h${w}l-16 6Z" fill="#aed8e6"/><path d="M${x+w} ${y}l16 -6v${145-y}l-16 6Z" fill="#123c59"/>${windows}`
+    }
+    const top=Number(t.rooms)>150?23:53
+    photo.innerHTML=`<svg viewBox="0 0 340 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="酒店建筑示意图">
+    <defs><linearGradient id="hotelSky" x2="0" y2="1"><stop stop-color="#094070"/><stop offset=".63" stop-color="#70b9cc"/><stop offset="1" stop-color="#f5c78a"/></linearGradient><linearGradient id="towerGlass" x2="1" y2=".3"><stop stop-color="#0c3851"/><stop offset="1" stop-color="#2186b2"/></linearGradient></defs>
+    <rect width="340" height="160" fill="url(#hotelSky)"/><circle cx="68" cy="54" r="21" fill="#ffedc6"/>
+    <path fill="#3c8196" d="M0 78L25 65 51 76 86 54 140 94 203 58 251 79 300 42 340 66V160H0Z"/>
+    <path fill="#235c70" d="M0 83L36 98 77 82 130 99 210 89 270 103 321 65 340 78V160H0Z"/>
+    ${building(192,top+18,71)}${building(120,top,82)}${building(68,84,66)}
+    <path fill="#0b2437" d="M0 142L104 137 256 140 340 135V160H0Z"/>
+    <rect x="104" y="119" width="146" height="23" fill="#08263b"/><rect x="119" y="122" width="118" height="17" fill="#f7c989"/>
+    <path d="M118 124H238M148 124V140M168 124V140M188 124V140M208 124V140" stroke="#213e50" stroke-width="3"/>
+    <path d="M90 118H255L249 123H101Z" fill="#dfae63"/><text x="161" y="${top-7}" font-size="10" fill="white" text-anchor="middle" letter-spacing="3">HOTEL</text></svg><figcaption>建筑示意图</figcaption>`
+  }
+  if(!uri)return draw()
+  const img=new Image()
+  img.alt=t.name+' · 酒店外观'
+  img.onerror=draw
+  photo.replaceChildren(img)
+  img.src=uri
+}
+function openHotel(row,indices){
+  chosenHotel=row
+  hotelRange=indices.slice()
+  const profile=starById.get(row.id)||row
+  const address=row.address||profile.address||byId.get(row.id)?.[4]
+  $('#hotelTitle').textContent=row.name
+  const facts=[['所在地区',[row.city,row.d].filter(Boolean).join(' · ')],['评定星级',row.grade],['客房总数',Number(row.rooms)>0?countFmt(+row.rooms)+' 间':null],['经营主体',row.company],['详细地址',address],['其他名称',profile.alias!==row.name&&profile.alias]]
+  $('#hotelFacts').innerHTML=facts.filter(([,value],idx)=>idx<3||value).map(([name,value],idx)=>`<div class="${idx>2?'wide':''}"><dt>${name}</dt><dd>${escapeText(value||'—')}</dd></div>`).join('')
+  hotelPicture(row)
+  hotelMetric='guests'
+  hotelDialog.showModal()
+  hotelDialog.scrollTop=0
+  setHotelRange(indices)
+}
+function setHotelRange(indices){
+  fromHotel.value=calendar[indices[0]]
+  toHotel.value=calendar[indices.at(-1)]
+  toHotel.setCustomValidity('')
+  showHotelRange()
+}
+function showHotelRange(){
+  const indices=calendar.map((date,i)=>date>=fromHotel.value&&date<=toHotel.value?i:-1).filter(i=>i>=0)
+  if(!indices.length)return
+  const rooms=Number(chosenHotel.rooms)
+  const {quotes,guests}=quoteSeries(chosenHotel,indices)
+  hotelData=indices.map((i,j)=>({
+    date:calendar[i],guests:guests[j],price:quotes[j],
+    rate:rooms>0&&guests[j]!=null?guests[j]*50/rooms:null
+  }))
+  const rates=hotelData.map(x=>x.rate).filter(Number.isFinite)
+  const pricesInRange=quotes.filter(Number.isFinite),counts=guests.filter(Number.isFinite)
+  const stats=[
+    ['入住人次',counts.length?countFmt(counts.reduce((a,b)=>a+b,0)):'—','人次',counts.length],
+    ['平均入住率',rates.length?mean(rates).toFixed(1):'—','%',rates.length],
+    ['平均日售价',pricesInRange.length?cost(mean(pricesInRange)):'—','元/间夜',pricesInRange.length]
+  ]
+  $('#hotelStats').innerHTML=stats.map(([name,value,unit,n])=>`<article><span>${name}</span><small>${n} 天有效</small><strong>${value}<em>${unit}</em></strong></article>`).join('')
+  $('#hotelContext').textContent=(indices.every(isSample)?'区间统计':'区间推演')+' · '+indices.length+' 天'
+  $('#hotelDayCount').textContent=indices.length+' 天'
+  $('#hotelDays').innerHTML=hotelData.map(({date,guests,rate,price},j)=>`<tr data-day="${j}"><td><button type="button">${date}</button></td><td>${guests==null?'—':countFmt(guests)}</td><td class="${rate>100?'over-limit':''}">${rate==null?'—':rate.toFixed(1)+'%'}</td><td>${price==null?'—':cost(price)}</td></tr>`).join('')
+  $('#hotelScroll').scrollTop=0
+  pointIndex=-1
+  if(!hotelData.some(t=>t[hotelMetric]!=null))hotelMetric=counts.length?'guests':pricesInRange.length?'price':'guests'
+  drawHotelChart()
+}
+function selectHotelPoint(j){
+  const data=hotelData[j]
+  if(!data)return
+  const m=hotelMetrics[hotelMetric],value=data[hotelMetric]
+  $('#hotelPoint').textContent=data.date+'　'+m.name+'　'+(value==null?'—':m.format(value)+' '+m.unit)
+  $('#hotelDays tr.picked')?.classList.remove('picked')
+  $('#hotelDays').rows[j]?.classList.add('picked')
+  pointIndex=j
+  const dot=$('#hotelDot')
+  if(dot){
+    dot.style.display=value==null?'none':''
+    if(value!=null){
+      dot.setAttribute('cx',hotelCoords.x(j))
+      dot.setAttribute('cy',hotelCoords.y(value))
+    }
+  }
+}
+function drawHotelChart(){
+  const plot=$('#hotelPlot'),m=hotelMetrics[hotelMetric]
+  for(const b of document.querySelectorAll('#hotelModes button'))b.setAttribute('aria-pressed',String(b.dataset.metric===hotelMetric))
+  const series=hotelData.map(t=>t[hotelMetric]),valid=series.filter(Number.isFinite)
+  if(!valid.length){
+    plot.innerHTML=`<p>所选日期暂无${m.name}记录</p>`
+    $('#hotelPoint').textContent=''
+    return
+  }
+  const high=Math.max(1,...valid)*1.07,low=Math.max(0,Math.min(...valid)*.86)
+  const x=j=>series.length===1?300:62+490*j/(series.length-1),y=v=>158-(v-low)/(high-low)*136
+  hotelCoords={x,y}
+  const axis=[0,.5,1].map(k=>`<path d="M62 ${158-k*136}H552" stroke="#244d65" stroke-dasharray="3 4"/><text x="53" y="${162-k*136}" text-anchor="end">${Math.round(low+k*(high-low))}${hotelMetric==='rate'?'%':''}</text>`).join('')
+  const labels=Array.from(new Set([0,Math.floor((series.length-1)/2),series.length-1])).map(i=>`<text x="${x(i)}" y="183" text-anchor="middle">${hotelData[i].date.slice(5)}</text>`).join('')
+  const path=series.map((v,i)=>v==null?'':`${!i||series[i-1]==null?'M':'L'}${x(i)} ${y(v)}`).join(' ')
+  const dots=series.map((v,i)=>v!=null&&(series.length<36||(series[i-1]==null&&series[i+1]==null))?`<circle cx="${x(i)}" cy="${y(v)}" r="3.6" fill="${m.color}"/>`:'').join('')
+  plot.innerHTML=`<svg viewBox="0 0 590 196" aria-label="${m.name}走势" role="img">${axis}${labels}<path d="${path}" stroke="${m.color}" fill="none" stroke-linejoin="round" stroke-width="2.2"/>${dots}<circle r="5" id="hotelDot" fill="${m.color}" stroke="white" stroke-width="2"/></svg>`
+  selectHotelPoint(pointIndex<0?series.findIndex(Number.isFinite):pointIndex)
+}
+$('#hotelPlot').onpointermove=e=>{
+  const svg=$('#hotelPlot svg')
+  if(!svg)return
+  const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+  selectHotelPoint(limit(Math.round((pos.x-62)/490*(hotelData.length-1)),0,hotelData.length-1))
+}
+$('#hotelPlot').onclick=()=>$('#hotelDays tr.picked')?.scrollIntoView({block:'nearest'})
+$('#hotelModes').onclick=e=>{
+  const metric=e.target.dataset.metric
+  if(metric){hotelMetric=metric;drawHotelChart()}
+}
+$('#hotelDays').onclick=e=>{
+  const tr=e.target.closest('tr')
+  if(tr)selectHotelPoint(Number(tr.dataset.day))
+}
+hotelForm.oninput=()=>toHotel.setCustomValidity('')
+hotelForm.onsubmit=e=>{
+  e.preventDefault()
+  if(fromHotel.value>toHotel.value){
+    toHotel.setCustomValidity('结束日期不能早于开始日期')
+    toHotel.reportValidity()
+    return
+  }
+  showHotelRange()
+}
+hotelForm.onclick=e=>{
+  const range=e.target.dataset.range
+  if(range)setHotelRange(range==='week'?sampleDays:range==='year'?calendar.map((_,i)=>i):hotelRange)
+}
+$('#backToBook').onclick=()=>hotelDialog.close()
+
 function drawPage(){
  const start=page*size
- $('#records').innerHTML=rows.slice(start,start+size).map((t,i)=>`<div><button class="hotel-line" data-item="${start+i}" aria-expanded="false">
- <span><strong>${escapeText(t.name)}</strong><small>${escapeText(t.company&&t.company!==t.name?t.company:t.address||'未关联门店')}${t.company&&kind.value!=='firms'?' · 规上':''}</small></span>
- <span>${escapeText(t.city)}<small>${escapeText(t.d)}</small></span><span>${t.grade||'—'}</span><span>${t.rooms||'—'}</span><span>${t.visits==null?'—':countFmt(t.visits)}</span><span>${t.n?spark(t.quotes,days):'<small>'+escapeText(t.status&& !['仅有房价','两项均有'].includes(t.status)?t.status:'暂无报价')+'</small>'}</span><b>${t.n?cost(t.total/t.n):'—'}</b><span>⌄</span></button></div>`).join('')||'<p class="no-data">当前条件下暂无酒店，请调整筛选条件。</p>'
+ $('#records').innerHTML=rows.slice(start,start+size).map((t,i)=>`<div><button class="hotel-line" data-item="${start+i}" aria-haspopup="dialog" aria-controls="hotelProfile">
+ <span><strong>${escapeText(t.name)}</strong><small>${escapeText(t.company&&t.company!==t.name?t.company:t.address||'查看酒店详情')}${t.company&&kind.value!=='firms'?' · 规上':''}</small></span>
+ <span>${escapeText(t.city)}<small>${escapeText(t.d)}</small></span><span>${t.grade||'—'}</span><span>${t.rooms||'—'}</span><span>${t.visits==null?'—':countFmt(t.visits)}</span><span>${t.n?spark(t.quotes,days):'<small>'+escapeText(t.status&& !['仅有房价','两项均有'].includes(t.status)?t.status:'暂无报价')+'</small>'}</span><b>${t.n?cost(t.total/t.n):'—'}</b><span>›</span></button></div>`).join('')||'<p class="no-data">当前条件下暂无酒店，请调整筛选条件。</p>'
  $('#book').scrollTop=0
  $('#page').textContent=`${page+1} / ${Math.ceil(rows.length/size)||1}`
  $('#prev').disabled=!page;$('#next').disabled=start+size>=rows.length
 }
 $('#records').onclick=e=>{
  const b=e.target.closest('[data-item]');if(!b)return
- const open=b.getAttribute('aria-expanded')==='true'
- b.setAttribute('aria-expanded',!open)
- if(open)b.nextElementSibling.remove()
- else{b.insertAdjacentHTML('afterend',details(rows[+b.dataset.item]));b.parentNode.scrollIntoView({block:'nearest'})}
+ openHotel(rows[+b.dataset.item],days)
 }
 cityScope.onchange=()=>{syncDistrict();refresh()}
 kind.onchange=()=>{syncCity(cityScope.value,cityScope.value==='贵阳市'?district.value:'');refresh()}

@@ -178,3 +178,67 @@
 #mapLabels .city-label.priced tspan{font-size:14px}
 #screen .commandbar form{gap:7px}
 #screen .commandbar nav{gap:6px}
+.trend-panel .trend-head{height:35px}
+.trend-panel .trend-metrics{height:58px;box-sizing:border-box;padding-bottom:6px}
+.trend-panel .trend-metrics article{box-sizing:border-box;overflow:hidden;padding:5px 8px}
+.trend-panel .trend-metrics strong{font-size:16px}
+.trend-panel .trend-metrics span,.trend-panel .trend-head>span,.trend-panel .trend-legend{font-size:12px}
+.trend-panel .trend-metrics small:empty{display:none}
+.trend-panel .trend-scroll{box-sizing:border-box;overflow:hidden;height:calc(100% - 141px);padding:0 14px}
+.trend-panel .trend-canvas{height:100%;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) 21px}
+.trend-panel #trendChart{display:block;width:100%;height:100%;min-height:0;overflow:hidden}
+.trend-panel .trend-axis{display:flex;align-items:center;justify-content:space-between;line-height:18px;height:21px}
+.trend-panel .trend-axis span{font-size:11px;min-width:0;width:auto;white-space:nowrap}
+#hotelProfile{color-scheme:dark;box-sizing:border-box;width:min(1160px,95vw);max-width:95vw;max-height:94dvh;overflow:auto;scrollbar-width:thin;margin:auto;padding:clamp(14px,1.55vw,26px);border:1px solid #357394;border-top:2px solid #4ee6ee;border-radius:6px;background:radial-gradient(ellipse at 10% 0%,#113e5c,transparent 44%),#071c30;color:#deeff9;box-shadow:0 16px 75px #000a;font:clamp(13px,1vw,16px)/1.4 "Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+#hotelProfile::backdrop{background:#020c19bf;backdrop-filter:blur(4px)}
+#hotelProfile button,#hotelProfile input{background:#0b2d48;border:1px solid #295773;border-radius:3px;color:#c4e7f4;padding:6px 11px;font:inherit}
+#hotelProfile button:hover,#hotelProfile button[aria-pressed=true],#hotelProfile button[type=submit]{color:#75fff2;border-color:#35c5c1;background:#104251}
+#hotelProfile button:focus-visible,#hotelProfile input:focus-visible{outline:2px solid #50ebeb;outline-offset:2px}
+#hotelProfile header,#hotelProfile footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#hotelProfile>header small,#hotelProfile #hotelDayCount,#hotelProfile #hotelPoint{color:#69e8e2}
+#hotelProfile h2{margin:2px 0 0;font-size:1.48em;line-height:1.3;letter-spacing:.04em}
+#hotelProfile #backToBook{white-space:nowrap}
+.hp-identity{display:grid;grid-template-columns:minmax(185px,25%) 1fr;gap:24px;margin:14px 0}
+#hotelPhoto{position:relative;margin:0;overflow:hidden;min-height:123px;border:1px solid #285474;border-radius:4px}
+#hotelPhoto img,#hotelPhoto svg{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
+#hotelPhoto figcaption{position:absolute;bottom:6px;right:6px;font-size:11px;padding:2px 6px;background:#001d30c9;color:#c0dfed}
+#hotelFacts{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin:0;align-content:center}
+#hotelFacts div{min-width:0}
+#hotelFacts div.wide{grid-column:1/-1;display:flex;align-items:baseline;gap:15px}
+#hotelFacts dt{color:#8fbbd1;font-size:.9em;flex-shrink:0}
+#hotelFacts dd{margin:0;overflow-wrap:anywhere}
+#hotelFacts div:not(.wide) dd{font-weight:600;color:white;margin-top:3px;font-size:1.09em}
+#hotelDates,#hotelDates>div,#hotelModes{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#hotelDates{border-block:1px solid #224663;padding:11px 0;gap:14px}
+#hotelDates>div{margin-right:auto}
+#hotelDates label{white-space:nowrap;color:#9fc1d5}
+#hotelDates button,#hotelDates input{font-size:.9em}
+#hotelStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+#hotelStats article{background:linear-gradient(115deg,#123856,#0b273f);padding:10px 16px;border-left:3px solid var(--tone);--tone:#63e4ee}
+#hotelStats article:nth-child(2){--tone:#ffcf6c}
+#hotelStats article:last-child{--tone:#8cbfff}
+#hotelStats strong{display:block;color:var(--tone);font:600 1.8em Bahnschrift,sans-serif;margin-top:4px}
+#hotelStats small{float:right;color:#95b7ca}
+#hotelStats em{font:normal 13px "Microsoft YaHei UI";margin-left:6px;color:#bcd1df}
+.hp-modules{display:grid;grid-template-columns:1.19fr 1fr;gap:12px}
+.hp-modules>section{border:1px solid #224b66;min-width:0;padding:0 13px;background:#06182a99}
+#hotelProfile .hp-modules header{height:48px}
+.hp-modules h3{margin:0;font-size:1.05em;white-space:nowrap}
+#hotelModes button{font-size:.85em;padding:4px 8px}
+#hotelScroll{max-height:clamp(166px,24dvh,232px);overflow:auto;scrollbar-width:thin;scrollbar-color:#276a82 #081d30}
+#hotelScroll table{width:100%;border-collapse:collapse;text-align:right;font-size:.9em}
+#hotelScroll th{position:sticky;top:0;font-weight:500;background:#123855;color:#c7e9ff}
+#hotelScroll td,#hotelScroll th{padding:7px 6px;white-space:nowrap;border-bottom:1px solid #17384d}
+#hotelScroll td:first-child,#hotelScroll th:first-child{text-align:left}
+#hotelScroll button{padding:0;border:0;background:transparent}
+#hotelScroll tr:hover,#hotelScroll .picked{background:#113c53;color:#6effe9}
+#hotelScroll .over-limit{color:#ffd485}
+#hotelPlot{height:clamp(135px,20dvh,200px);display:grid;place-items:center;cursor:crosshair}
+#hotelPlot svg{width:100%;height:100%;min-height:0;display:block}
+#hotelPlot text{font:13px Bahnschrift,sans-serif;fill:#97bbd0}
+#hotelPoint{text-align:center;font-size:.92em;height:32px;line-height:30px}
+#hotelProfile footer{padding-top:13px;color:#99bcd2;font-size:.86em}
+#hotelProfile footer span:first-child{white-space:nowrap;color:#92e3df}
+#directory .hotel-line span:last-child{font-size:1.25em;color:#65e1e9}
+@media(max-width:920px){.hp-modules{grid-template-columns:1fr}.hp-identity{gap:12px}#hotelStats small{display:none}#hotelFacts{grid-template-columns:1fr 1fr}.hp-shortcuts{flex-wrap:nowrap}}
+@media(max-width:600px){.hp-identity,#hotelStats{grid-template-columns:1fr}#hotelProfile .hp-modules header{height:auto;padding:10px 0;flex-wrap:wrap}#hotelProfile footer{display:block}}

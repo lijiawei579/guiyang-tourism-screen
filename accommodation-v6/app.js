@@ -107,15 +107,15 @@ const occupancySeries = () => {
   return period.occupancy.map(value => Math.min(88, Math.max(35, value + regionOffset + typeOffset)));
 };
 const currentOccupancy = () => limit(dashboard.periods[activeTabs.period].current,35,88);
-const occupancyCompare = () => '模拟入住率';
+const occupancyCompare = () => '';
 const stayValue = () => modeledStay(inScope());
 const trendMetricItems = () => {
   const period = dashboard.periods[activeTabs.period];
   const factor = scopeFactor();
   return [
-    [period.label, (period.value * factor).toFixed(factor < .2 ? 2 : 1), '万人次', period.compare],
+    [period.label, (period.value * factor).toFixed(factor < .2 ? 2 : 1), '万人次', ''],
     ['入住率', currentOccupancy().toFixed(1), '%', occupancyCompare()],
-    ['平均入住天数', stayValue().toFixed(2), '天', '模拟均值']
+    ['平均入住天数', stayValue().toFixed(2), '天', '']
   ];
 };
 
@@ -134,7 +134,7 @@ function renderLegacySupply() {
   const detail = current.grades
     ? `<div class="supply-grade-detail"><article class="supply-grade-total"><span>${current.gradeLabel}</span><strong>${number(gradeTotal)}<em>家</em></strong><small>占${current.label}总数 ${(gradeTotal / current.total * 100).toFixed(1)}%</small></article><div class="supply-grade-list">${current.grades.map(([name, value]) => `<span><i>${name}</i><b>${number(value)}家</b></span>`).join('')}</div></div>`
     : `<div class="supply-other-note"><strong>经营基础盘</strong><span>在营率 ${(current.active / current.total * 100).toFixed(1)}%</span><span>床位占全行业 ${(current.beds / supply.beds * 100).toFixed(1)}%</span></div>`;
-  content.innerHTML = `<div class="supply-combined"><section class="supply-overall"><article class="supply-total"><span>住宿类场所总数</span><strong>${number(supply.total)}<em>家</em></strong><small>数据来源于同程</small></article><div class="supply-share"><div class="supply-share-head"><span>场所类型构成</span><b>总量视角</b></div><div class="supply-segments">${categories.map(([, item], index) => `<i style="--w:${item.share}%;--c:${colors[index]}"></i>`).join('')}</div><div class="supply-share-legend">${categories.map(([, item], index) => `<span><i style="--c:${colors[index]}"></i>${item.shortLabel || item.label}<b>${item.share}%</b></span>`).join('')}</div></div></section><section class="supply-detail"><div class="supply-tabs" data-tab-group="supply">${categories.map(([key, item]) => `<button class="${key === activeTabs.supply ? 'active' : ''}" data-tab="${key}">${item.shortLabel || item.label}</button>`).join('')}</div><div class="supply-detail-body"><div class="supply-detail-head"><strong>${current.label}</strong><span>分类经营口径</span></div><div class="supply-detail-metrics"><article><span>场所总数</span><strong>${number(current.total)}<em>家</em></strong></article><article><span>在营数</span><strong>${number(current.active)}<em>家</em></strong></article><article><span>床位数</span><strong>${number(current.beds)}<em>张</em></strong></article></div>${detail}</div></section></div>`;
+  content.innerHTML = `<div class="supply-combined"><section class="supply-overall"><article class="supply-total"><span>住宿类场所总数</span><strong>${number(supply.total)}<em>家</em></strong></article><div class="supply-share"><div class="supply-share-head"><span>场所类型构成</span><b>总量视角</b></div><div class="supply-segments">${categories.map(([, item], index) => `<i style="--w:${item.share}%;--c:${colors[index]}"></i>`).join('')}</div><div class="supply-share-legend">${categories.map(([, item], index) => `<span><i style="--c:${colors[index]}"></i>${item.shortLabel || item.label}<b>${item.share}%</b></span>`).join('')}</div></div></section><section class="supply-detail"><div class="supply-tabs" data-tab-group="supply">${categories.map(([key, item]) => `<button class="${key === activeTabs.supply ? 'active' : ''}" data-tab="${key}">${item.shortLabel || item.label}</button>`).join('')}</div><div class="supply-detail-body"><div class="supply-detail-head"><strong>${current.label}</strong><span>分类经营口径</span></div><div class="supply-detail-metrics"><article><span>场所总数</span><strong>${number(current.total)}<em>家</em></strong></article><article><span>在营数</span><strong>${number(current.active)}<em>家</em></strong></article><article><span>床位数</span><strong>${number(current.beds)}<em>张</em></strong></article></div>${detail}</div></section></div>`;
   content.querySelector('[data-tab-group="supply"]').addEventListener('click', event => {
     const button = event.target.closest('[data-tab]');
     if (!button) return;
@@ -148,7 +148,7 @@ function drawTrend() {
   const values = period.values.map(value => value * scopeFactor());
   const occupancyValues = occupancySeries();
   renderTrendMetrics();
-  const width = Math.max(520, values.length * 42);
+  const width = 490;
   const height = 122, padX = 14, padY = 15;
   const min = Math.min(...values) * .92, max = Math.max(...values) * 1.05;
   const points = values.map((value, index) => [padX + index * (width - padX * 2) / (values.length - 1), height - padY - (value - min) / (max - min) * (height - padY * 2)]);
@@ -159,8 +159,8 @@ function drawTrend() {
   $('#trendTitle').textContent = period.title;
   $('#trendCompare').textContent = period.compare;
   $('#trendChart').setAttribute('viewBox', `0 0 ${width} ${height}`);
-  $('#trendChart').innerHTML = `<defs><linearGradient id="trendArea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#42f5d1" stop-opacity=".28"/><stop offset="1" stop-color="#42f5d1" stop-opacity="0"/></linearGradient></defs><path d="M${padX} 34H${width-padX}M${padX} 66H${width-padX}M${padX} 98H${width-padX}" stroke="rgba(91,213,220,.1)"/><polygon points="${area}" fill="url(#trendArea)"/><polyline points="${line}" fill="none" stroke="#42f5d1" stroke-width="2"/><polyline points="${occupancyLine}" fill="none" stroke="#ffd252" stroke-width="2" stroke-dasharray="5 3"/><circle cx="${points.at(-1)[0]}" cy="${points.at(-1)[1]}" r="3.5" fill="#42f5d1" stroke="#fff"/><circle cx="${occupancyPoints.at(-1)[0]}" cy="${occupancyPoints.at(-1)[1]}" r="3.5" fill="#ffd252" stroke="#fff"/><text x="${width-padX}" y="12" text-anchor="end" fill="#d7b94c" font-size="10">入住率 %</text>`;
-  $('#trendCanvas').style.width = `${width}px`;
+  $('#trendChart').innerHTML = `<defs><linearGradient id="trendArea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#42f5d1" stop-opacity=".28"/><stop offset="1" stop-color="#42f5d1" stop-opacity="0"/></linearGradient></defs><path d="M${padX} 34H${width-padX}M${padX} 66H${width-padX}M${padX} 98H${width-padX}" stroke="rgba(91,213,220,.1)"/><polygon points="${area}" fill="url(#trendArea)"/><polyline points="${line}" fill="none" stroke="#42f5d1" stroke-width="2"/><polyline points="${occupancyLine}" fill="none" stroke="#ffd252" stroke-width="2" stroke-dasharray="5 3"/><circle cx="${points.at(-1)[0]}" cy="${points.at(-1)[1]}" r="3.5" fill="#42f5d1" stroke="#fff"/><circle cx="${occupancyPoints.at(-1)[0]}" cy="${occupancyPoints.at(-1)[1]}" r="3.5" fill="#ffd252" stroke="#fff"/>`;
+  $('#trendCanvas').style.width = '100%';
   $('#trendAxis').innerHTML = period.axis.map(label => `<span>${label}</span>`).join('');
 }
 
@@ -256,7 +256,7 @@ function renderOpportunity() {
 }
 const routeFlow = ([start,end,count,note],city,mode,index) => `<article class="flow-row"><b>${String(index+1).padStart(2,'0')}</b><span class="node">${mode==='in'?start:regionToken(city)}</span><i>${mode}</i><span class="node focus">${mode==='in'?regionToken(city):end}</span><em>${Math.round(count*dateFactor()*(typeFactors[activeFilters.type]||1)).toLocaleString('zh-CN')} 人</em><small>${note}</small></article>`;
 function openRouteCity(city){const {arrived,left}=cityRouteStats(city);$('#routeDialogTitle').textContent=`${city}游客住宿路径`;$('#routeDialogScope').textContent=`${activeFilters.type} · ${activeFilters.startDate} 至 ${activeFilters.endDate}`;$('#routeDialogBody').innerHTML=`<button class="route-back" data-route-back>返回全部市州</button><section class="route-detail-grid"><article><h3>游客到访 · 向${city}汇聚</h3>${arrived.map((route,index)=>routeFlow(route,city,'in',index)).join('')}</article><article><h3>游客离开 · 从${city}出发</h3>${left.map((route,index)=>routeFlow(route,city,'out',index)).join('')}</article></section>`;}
-function openRouteOverview(){ $('#routeDialogTitle').textContent='游客住宿路径详情 · 模拟';$('#routeDialogScope').textContent=`${activeFilters.region} · ${activeFilters.type}`;$('#routeDialogBody').innerHTML=`<div class="route-city-list">${cityNames.map((city,index)=>{const {arrived,left}=cityRouteStats(city);const total=[...arrived,...left].reduce((sum,route)=>sum+route[2],0);return `<button data-route-city="${city}"><b>${String(index+1).padStart(2,'0')}</b><span>${city}</span><em>${Math.round(total*dateFactor()*(typeFactors[activeFilters.type]||1)).toLocaleString('zh-CN')} 人</em><small>到访 8 个市州 / 离开 8 个市州</small></button>`;}).join('')}</div>`;}
+function openRouteOverview(){ $('#routeDialogTitle').textContent='游客住宿路径详情';$('#routeDialogScope').textContent=`${activeFilters.region} · ${activeFilters.type}`;$('#routeDialogBody').innerHTML=`<div class="route-city-list">${cityNames.map((city,index)=>{const {arrived,left}=cityRouteStats(city);const total=[...arrived,...left].reduce((sum,route)=>sum+route[2],0);return `<button data-route-city="${city}"><b>${String(index+1).padStart(2,'0')}</b><span>${city}</span><em>${Math.round(total*dateFactor()*(typeFactors[activeFilters.type]||1)).toLocaleString('zh-CN')} 人</em><small>到访 8 个市州 / 离开 8 个市州</small></button>`;}).join('')}</div>`;}
 $('#routeDetail').addEventListener('click',()=>{activeFilters.region==='全省'?openRouteOverview():openRouteCity(activeFilters.region);$('#routeDialog').showModal();});
 $('#routeDialogBody').addEventListener('click',event=>{const city=event.target.closest('[data-route-city]');const back=event.target.closest('[data-route-back]');if(city)openRouteCity(city.dataset.routeCity);if(back)openRouteOverview();});
 $('#closeRouteDialog').addEventListener('click',()=>$('#routeDialog').close());
@@ -283,7 +283,7 @@ function navigate(region,county=''){
   $('#regionFilter').value=region
   const label=[region,currentDistrict()].filter(Boolean).join(' · ')
   $('#currentRegionLabel').textContent=label
-  $('#coverage').textContent=inScope().every(isSample)?'星级饭店 · 原表样本':inScope().some(isSample)?'星级饭店 · 含模拟数据':'星级饭店 · 模拟数据'
+  $('#coverage').textContent='星级旅游饭店'
   $('#allYear').classList.toggle('selected',inScope().length===365)
   $('#realWeek').classList.toggle('selected',inScope().length===7&&inScope().every(isSample))
   updateTrendModel()
@@ -399,10 +399,10 @@ function renderMetrics(){
   const set=[
     ['总入住人数',n(r.guests),'人次',r.visits+' 家有入住记录','guest'],
     ['平均单日入住人数',cost(r.daysReported?r.guests/r.daysReported:null),'人次',r.daysReported+' 天有记录','guest'],
-    ['样本周酒店入住总人数',n(week.guests),'人次','原表 · 08.10 — 08.16','guest',true],
+    ['当周酒店入住总人数',n(week.guests),'人次','2026.08.10 — 08.16','guest',true],
     ['总住宿消费（估算）',cost(r.amount==null?null:r.amount/(r.amount>=1e8?1e8:1e4)),r.amount>=1e8?'亿元':'万元',n(r.pairs)+' 条同店同日记录','both'],
     ['平均酒店日价',cost(r.avg),'元/间夜',n(r.n)+' 条有效最低报价','price'],
-    ['样本周酒店入住价格',cost(week.avg),'元/间夜','原表 · 08.10 — 08.16','price',true]]
+    ['当周酒店入住价格',cost(week.avg),'元/间夜','2026.08.10 — 08.16','price',true]]
   $('#kpis').innerHTML=set.map(([name,value,unit,note,state,fixed],i)=>
     `<button class="kpi sample-kpi ${i>2?'kpi-consumption':''}" data-book="stars" data-state="${state}" ${fixed?'data-week':''}>
     <span>${name}</span><strong>${value}<em>${unit}</em></strong><small>${note} ↗</small></button>`).join('')

@@ -75,7 +75,7 @@ function updateTrendModel(){
    ['year','全年接待',yearTotal,years.map(k=>yearTotal*k),years.map(k=>mean(seasonal)*100*(.62+.38*k)),years.map((_,i)=>String(2022+i)),mean(seasonal)*100]
   ]
   for(const [key,label,value,values,occupancy,axis,current] of entries){
-    Object.assign(dashboard.periods[key],{label,value,values,occupancy,axis,current,compare:key==='year'?'历年趋势 · 情景模拟':'全行业模拟 · '+(key==='day'?'区间末日附近':'2026 年')})
+    Object.assign(dashboard.periods[key],{label,value,values,occupancy,axis,current,compare:key==='year'?'历年接待趋势':'全行业 · '+(key==='day'?'近 12 日':'2026 年')})
   }
 }
 const tripChains=[

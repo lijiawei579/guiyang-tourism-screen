@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="readability.css">
   <link rel="stylesheet" href="gt-design.css">
-  <link rel="stylesheet" href="directory.css?v=price1">
+  <link rel="stylesheet" href="directory.css?v=hotel01">
 </head>
 <body>
   <main class="screen" id="screen">
@@ -15,12 +15,12 @@
     <header class="topbar">
       <div class="system-mark"><span>贵州住宿监测 · 演示版</span><em>ACCOMMODATION INTELLIGENCE · V6</em></div>
       <div class="title"><small>供给 · 接待 · 客源 · 流动 · 消费</small><h1>贵州省住宿业综合监测大屏</h1></div>
-      <div class="clock"><button id="tourControl" type="button">Ⅱ 暂停轮播</button><span>样本截至</span><strong>2026-08-16</strong></div>
+      <div class="clock"><button id="tourControl" type="button">Ⅱ 暂停轮播</button><span>数据更新</span><strong>2026-08-16</strong></div>
     </header>
 
     <section class="commandbar">
       <nav><span>2026 · 全年推演</span><i>/</i><strong id="currentRegionLabel">全省</strong><i>/</i><span id="coverage"></span></nav>
-      <form id="filterForm"><button type="button" id="allYear">全年</button><button type="button" id="realWeek">样本周</button>
+      <form id="filterForm"><button type="button" id="allYear">全年</button><button type="button" id="realWeek">8.10 – 8.16</button>
         <label><span>统计日期</span><input id="startDate" type="date" value="2026-01-01" required max="2026-12-31" min="2026-01-01"></label>
         <i>至</i>
         <label><input id="endDate" type="date" value="2026-12-31" required max="2026-12-31" min="2026-01-01"></label>
@@ -39,7 +39,7 @@
 
         <article class="panel trend-panel">
           <header><span>02</span><h2 id="trendTitle">日接待人次趋势</h2><div class="tabs" data-tab-group="period"><button class="active" data-tab="day">日</button><button data-tab="month">月</button><button data-tab="year">年</button></div></header>
-          <div class="trend-head"><span id="trendCompare"></span><div class="trend-legend"><span class="reception">接待人次</span><span class="occupancy">入住率</span></div></div>
+          <div class="trend-head"><span id="trendCompare"></span><div class="trend-legend"><span class="reception">接待人次</span><span class="occupancy">入住率（%）</span></div></div>
           <div class="trend-metrics" id="trendMetrics"></div>
           <div class="trend-scroll" id="trendScroll"><div class="trend-canvas" id="trendCanvas"><svg id="trendChart" viewBox="0 0 520 122" role="img" aria-label="接待人次与入住率趋势"></svg><div class="trend-axis" id="trendAxis"></div></div></div>
         </article>
@@ -81,7 +81,7 @@
       </aside>
     </section>
 
-    <footer class="screen-footer"><span>8.10–16 为原始样本，其余日期按季节、节假日、星级及房量模拟。消费按同店同日最低报价 × 人次 ÷ 2 估算。02、画像和路径为模拟。</span><span id="scopeSummary"></span></footer>
+    <footer class="screen-footer"><span>住宿消费估算 · 逐店逐日按最低报价 × 入住人次 ÷ 2 累加</span><span id="scopeSummary"></span></footer>
   </main>
 
   <dialog id="routeDialog">
@@ -90,6 +90,29 @@
 
   <script src="guizhou-city-data.js"></script>
   <script src="guizhou-county-data.js"></script>
+  <dialog id="hotelProfile" aria-labelledby="hotelTitle">
+    <header><div><small>酒店经营详情</small><h2 id="hotelTitle"></h2></div><button type="button" id="backToBook" autofocus>← 返回名录</button></header>
+    <section class="hp-identity">
+      <figure id="hotelPhoto"></figure><dl id="hotelFacts"></dl>
+    </section>
+    <form id="hotelDates">
+      <b>经营区间</b>
+      <div><button type="button" data-range="inherit">名录区间</button><button type="button" data-range="week">8.10 – 8.16</button><button type="button" data-range="year">全年</button></div>
+      <label>从 <input id="hotelStart" type="date" required min="2026-01-01" max="2026-12-31"></label>
+      <label>至 <input id="hotelEnd" type="date" required min="2026-01-01" max="2026-12-31"></label>
+      <button type="submit">查询</button>
+    </form>
+    <div id="hotelStats" aria-live="polite"></div>
+    <div class="hp-modules">
+      <section><header><h3>经营走势</h3><div id="hotelModes"><button type="button" data-metric="guests">入住人次</button><button type="button" data-metric="rate">入住率</button><button type="button" data-metric="price">日售价</button></div></header>
+        <div id="hotelPlot"></div><div id="hotelPoint"></div>
+      </section>
+      <section><header><h3>每日明细</h3><span id="hotelDayCount"></span></header>
+        <div id="hotelScroll"><table><thead><tr><th>日期</th><th>入住人次</th><th>入住率</th><th>日售价（元）</th></tr></thead><tbody id="hotelDays"></tbody></table></div>
+      </section>
+    </div>
+    <footer><span id="hotelContext"></span><span>入住率按每间 2 人估算，日售价取当日最低报价。缺报不计均值。</span></footer>
+  </dialog>
   <dialog id="directory" aria-labelledby="dirTitle">
     <div class="dir-head"><div><small>贵州  /  住宿供给资源</small><h2 id="dirTitle">酒店名录</h2></div><div id="periodLabel"></div><button data-dismiss aria-label="关闭名录">×</button></div>
     <div class="filters">
@@ -106,8 +129,8 @@
   </dialog>
   <script src="inventory.js?v=names1"></script>
   <script src="stars.js?v=names1"></script>
-  <script src="annual.js"></script>
-  <script src="app.js?v=overview2"></script>
-  <script src="directory.js?v=names1"></script>
+  <script src="annual.js?v=hotel01"></script>
+  <script src="app.js?v=hotel01"></script>
+  <script src="directory.js?v=hotel01"></script>
 </body>
 </html>

@@ -242,3 +242,57 @@
 #directory .hotel-line span:last-child{font-size:1.25em;color:#65e1e9}
 @media(max-width:920px){.hp-modules{grid-template-columns:1fr}.hp-identity{gap:12px}#hotelStats small{display:none}#hotelFacts{grid-template-columns:1fr 1fr}.hp-shortcuts{flex-wrap:nowrap}}
 @media(max-width:600px){.hp-identity,#hotelStats{grid-template-columns:1fr}#hotelProfile .hp-modules header{height:auto;padding:10px 0;flex-wrap:wrap}#hotelProfile footer{display:block}}
+#trendCanvas{position:relative}
+#trendChart{cursor:crosshair;touch-action:pan-y}
+#trendChart:focus-visible{outline:1px solid #40cfcf;outline-offset:-1px}
+#trendTip{position:absolute;z-index:3;top:5px;box-sizing:border-box;width:204px;pointer-events:none;color:#e7f9ff;background:#061e32f7;border:1px solid #3894a5;border-radius:4px;box-shadow:0 6px 15px #00111c77;padding:8px 11px;font:14px/1.55 "Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+#trendTip span{display:flex;justify-content:space-between;color:#b4ccdc}
+#trendTip strong{color:#42f5d1}
+#trendTip span:last-child strong{color:#ffd252}
+#routes .route-rank{border:none;background:none;color:#cfe9f4;width:100%;padding:0 3px;text-align:left}
+#routes [data-trip]:hover,#routes [data-trip]:focus-visible{background:#0f4a62;color:white}
+#routeDialog,#tripDialog{color-scheme:dark;background:radial-gradient(ellipse at top left,#0e3855,transparent 48%),#071c30;color:#dbf1ff;border:1px solid #367997;border-top:2px solid #40e4ed;border-radius:5px;box-shadow:0 20px 72px #0009;max-height:92dvh;overflow:auto;scrollbar-width:thin;scrollbar-color:#2c748f #08253b}
+#routeDialog::backdrop,#tripDialog::backdrop{background:#020c19bf;backdrop-filter:blur(4px)}
+#routeDialog{width:min(1090px,94vw);padding:0}
+#routeDialog .detail-dialog{width:100%;box-sizing:border-box;max-height:none;padding:24px}
+#routeDialog .flow-row{width:100%;color:#e2f7ff;display:grid;grid-template-columns:25px 1fr 24px 1fr auto 82px;align-items:center;gap:4px;min-height:38px;border:1px solid #164461;background:#0a273e;cursor:pointer}
+#routeDialog .flow-row>*{font-size:14px}
+#routeDialog .flow-row .flow-arrow,#routeDialog .flow-row em{color:#55efdf}
+#tripBrowse,#tripFilter{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#tripBrowse{margin-bottom:14px}
+#tripBrowse button,#tripDialog button,#tripDialog input,#routeDialog .trip-catalog button{color:#c4e7f4;background:#0b2d48;border:1px solid #295773;border-radius:3px;padding:7px 12px;font:inherit}
+#tripBrowse button[aria-pressed=true],#tripDialog button:hover,#tripDialog button[type=submit],#routeDialog [data-trip]:hover,#tripBrowse button:hover{color:#75fff2;border-color:#35c5c1;background:#104251}
+.trip-catalog{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px}
+#routeDialog .trip-catalog button{display:grid;grid-template-columns:26px 1fr auto;text-align:left;align-items:center;font-size:15px;min-height:42px;gap:8px}
+.trip-catalog b{color:#84b3ce}
+.trip-catalog strong{color:#68f1d3}
+#tripDialog{width:min(1000px,94vw);box-sizing:border-box;margin:auto;padding:clamp(14px,2vw,28px);font:clamp(13px,1vw,16px)/1.5 "Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+#tripDialog header{display:flex;align-items:center;justify-content:space-between}
+#tripDialog h2,#tripDialog h3{margin:0}
+#tripDialog h2{font-size:1.65em;letter-spacing:.04em}
+#tripDialog h3{font-size:1.05em}
+#tripDialog header span,#tripDays{color:#86b9cf;font-size:.93em}
+#tripFilter{border-block:1px solid #22506a;margin:15px 0;padding:14px 0;gap:15px}
+#tripFilter label{color:#aac9dc;white-space:nowrap}
+#tripFilter input{margin-left:9px}
+#tripStats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+#tripStats div{border-left:2px solid var(--trip-accent);--trip-accent:#52eddf;padding:12px 15px;background:linear-gradient(110deg,#123956,#0a283f);color:#c4deed}
+#tripStats div:nth-child(2){--trip-accent:#83bfff}
+#tripStats div:last-child{--trip-accent:#ffd16b}
+#tripStats strong{display:block;color:var(--trip-accent);font:600 1.8em Bahnschrift,sans-serif;margin-top:6px}
+#tripStats small{font:14px "Microsoft YaHei UI";color:#adcce1}
+.trip-columns{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);gap:12px}
+.trip-columns>section{min-width:0;padding:13px;border:1px solid #1a4762;background:#061a2caa}
+#tripPlot{cursor:crosshair;margin-top:8px}
+#tripPlot svg{display:block;width:100%}
+#tripPlot text{font:14px Bahnschrift,sans-serif;fill:#a1c9d8}
+#tripPoint{color:#ffdb82;text-align:center}
+#tripScroll{margin-top:10px;height:210px;overflow:auto;scrollbar-color:#29708a #071e32;scrollbar-width:thin}
+#tripScroll table{font-size:.95em;width:100%;border-collapse:collapse;text-align:right}
+#tripScroll th,#tripScroll td{padding:6px 10px;border-bottom:1px solid #163b53}
+#tripScroll th{position:sticky;top:0;background:#133853;color:#b8dced}
+#tripScroll :is(th,td):first-child{text-align:left}
+#tripScroll button{background:none;color:inherit;padding:0;border:0}
+#tripDaily tr{cursor:pointer}
+#tripDaily .picked,#tripDaily tr:hover{background:#11445c;color:#64ffea}
+@media(max-width:850px){.trip-columns,.trip-catalog{grid-template-columns:1fr}#tripStats{gap:5px}#tripStats div{padding:8px}#tripStats strong{font-size:1.4em}}

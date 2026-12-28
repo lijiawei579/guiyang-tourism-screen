@@ -87,10 +87,9 @@ function tripData(){
 }
 function showProvinceRoutes(){
   $('#routeScope').textContent='TOP 15 · 途经 2–3 城'
-  const factor=dateFactor()*(typeFactors[activeFilters.type]||1)
   $('#routes').className='trip-window'
   $('#routes').innerHTML='<div class="trip-track">'+tripData().map(([path,n],i)=>
-    `<div class="trip-item"><b>${String(i+1).padStart(2,'0')}</b><span>${path.join('<i>→</i>')}</span><strong>${Math.round(n*factor).toLocaleString('zh-CN')}<em> 人</em></strong></div>`).join('')+'</div>'
+    `<button ${routeButton(path,n)} class="trip-item"><b>${String(i+1).padStart(2,'0')}</b><span>${path.join('<i>→</i>')}</span><strong>${countFmt(totalOnScreen(n))}<em> 人</em></strong></button>`).join('')+'</div>'
 }
 function showStays(){
   const scale=modeledStay(inScope())/1.74

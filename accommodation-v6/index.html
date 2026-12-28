@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="readability.css">
   <link rel="stylesheet" href="gt-design.css">
-  <link rel="stylesheet" href="directory.css?v=hotel01">
+  <link rel="stylesheet" href="directory.css?v=route02">
 </head>
 <body>
   <main class="screen" id="screen">
@@ -41,7 +41,7 @@
           <header><span>02</span><h2 id="trendTitle">日接待人次趋势</h2><div class="tabs" data-tab-group="period"><button class="active" data-tab="day">日</button><button data-tab="month">月</button><button data-tab="year">年</button></div></header>
           <div class="trend-head"><span id="trendCompare"></span><div class="trend-legend"><span class="reception">接待人次</span><span class="occupancy">入住率（%）</span></div></div>
           <div class="trend-metrics" id="trendMetrics"></div>
-          <div class="trend-scroll" id="trendScroll"><div class="trend-canvas" id="trendCanvas"><svg id="trendChart" viewBox="0 0 520 122" role="img" aria-label="接待人次与入住率趋势"></svg><div class="trend-axis" id="trendAxis"></div></div></div>
+          <div class="trend-scroll" id="trendScroll"><div class="trend-canvas" id="trendCanvas"><div id="trendTip" role="tooltip" hidden></div><svg tabindex="0" aria-describedby="trendTip" id="trendChart" viewBox="0 0 520 122" role="img" aria-label="接待人次与入住率趋势"></svg><div class="trend-axis" id="trendAxis"></div></div></div>
         </article>
 
         <article class="panel structure-panel">
@@ -84,6 +84,21 @@
     <footer class="screen-footer"><span>住宿消费估算 · 逐店逐日按最低报价 × 入住人次 ÷ 2 累加</span><span id="scopeSummary"></span></footer>
   </main>
 
+  <dialog id="tripDialog" aria-labelledby="tripName">
+    <header class="trip-heading"><div><span id="tripScope"></span><h2 id="tripName"></h2></div><button type="button" id="tripClose" autofocus>关闭 ×</button></header>
+    <form id="tripFilter">
+      <label>开始日期<input id="tripStart" type="date" required min="2026-01-01" max="2026-12-31"></label>
+      <label>结束日期<input id="tripEnd" type="date" required min="2026-01-01" max="2026-12-31"></label>
+      <button type="submit">查询</button><button type="button" id="tripReset">还原大屏区间</button>
+    </form>
+    <section id="tripStats" aria-live="polite"></section>
+    <section class="trip-columns">
+      <section><header><h3>每日跨市人数</h3><span>单位：人</span></header><div id="tripPlot"></div><div id="tripPoint"></div></section>
+      <section><header><h3>逐日明细</h3><span id="tripDays"></span></header>
+        <div id="tripScroll"><table><thead><tr><th>日期</th><th>人数</th></tr></thead><tbody id="tripDaily"></tbody></table></div>
+      </section>
+    </section>
+  </dialog>
   <dialog id="routeDialog">
     <section class="detail-dialog"><button id="closeRouteDialog" class="close" type="button">×</button><span class="eyebrow">VISITOR ROUTE DETAIL</span><h2 id="routeDialogTitle">游客住宿路径详情</h2><p id="routeDialogScope"></p><div id="routeDialogBody"></div></section>
   </dialog>
@@ -129,8 +144,8 @@
   </dialog>
   <script src="inventory.js?v=names1"></script>
   <script src="stars.js?v=names1"></script>
-  <script src="annual.js?v=hotel01"></script>
-  <script src="app.js?v=hotel01"></script>
-  <script src="directory.js?v=hotel01"></script>
+  <script src="annual.js?v=route02"></script>
+  <script src="app.js?v=route02"></script>
+  <script src="directory.js?v=route02"></script>
 </body>
 </html>

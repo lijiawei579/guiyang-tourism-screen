@@ -99,14 +99,14 @@ const regionToken = region => region.replace(/市|州/g, '').replace('苗族侗�
 const cityShortName = name => name.replace('苗族侗族自治州', '州').replace('布依族苗族自治州', '州');
 const heatColor = heat => heat >= 80 ? '#00eefa' : heat >= 70 ? '#1678ff' : heat >= 60 ? '#0d55d8' : heat >= 50 ? '#0a3c8c' : '#082b61';
 const conicSegments = items => { let cursor = 0; return items.map(([, value, color]) => { const start = cursor; cursor += value; return `${color} ${start}% ${cursor}%`; }).join(','); };
-const occupancySeries = () => {
+const occupancySeries = (focused=false) => {
   const period = dashboard.periods[activeTabs.period];
   const cityHeat = dashboard.cities.find(([name]) => name === activeFilters.region)?.[1] || 68;
   const regionOffset = activeFilters.region === '全省' ? 0 : (cityHeat - 68) * .12;
   const typeOffset = { '全部类型': 0, '酒店': 2.2, '民宿': -1.3, '客栈及其他': -2.4 }[activeFilters.type] || 0;
-  return period.occupancy.map(value => Math.min(88, Math.max(35, value + regionOffset + typeOffset)));
+  return (focused?[period.current]:period.occupancy).map(value => Math.min(88, Math.max(35, value + regionOffset + typeOffset)));
 };
-const currentOccupancy = () => limit(dashboard.periods[activeTabs.period].current,35,88);
+const currentOccupancy = () => occupancySeries(true)[0];
 const occupancyCompare = () => '';
 const stayValue = () => modeledStay(inScope());
 const trendMetricItems = () => {
@@ -160,6 +160,7 @@ function drawTrend() {
   $('#trendCompare').textContent = period.compare;
   $('#trendChart').setAttribute('viewBox', `0 0 ${width} ${height}`);
   $('#trendChart').innerHTML = `<defs><linearGradient id="trendArea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#42f5d1" stop-opacity=".28"/><stop offset="1" stop-color="#42f5d1" stop-opacity="0"/></linearGradient></defs><path d="M${padX} 34H${width-padX}M${padX} 66H${width-padX}M${padX} 98H${width-padX}" stroke="rgba(91,213,220,.1)"/><polygon points="${area}" fill="url(#trendArea)"/><polyline points="${line}" fill="none" stroke="#42f5d1" stroke-width="2"/><polyline points="${occupancyLine}" fill="none" stroke="#ffd252" stroke-width="2" stroke-dasharray="5 3"/><circle cx="${points.at(-1)[0]}" cy="${points.at(-1)[1]}" r="3.5" fill="#42f5d1" stroke="#fff"/><circle cx="${occupancyPoints.at(-1)[0]}" cy="${occupancyPoints.at(-1)[1]}" r="3.5" fill="#ffd252" stroke="#fff"/>`;
+  enableTrendReadout(period,values,occupancyValues,points,occupancyPoints)
   $('#trendCanvas').style.width = '100%';
   $('#trendAxis').innerHTML = period.axis.map(label => `<span>${label}</span>`).join('');
 }
@@ -221,6 +222,8 @@ function renderGuest() {
 }
 
 const routeCount = (from, to) => {
+  const popular=dashboard.popularRoutes.find(([a,b])=>a===regionToken(from)&&b===regionToken(to))
+  if(popular)return popular[2]
   const fromIndex = cityNames.indexOf(from), toIndex = cityNames.indexOf(to);
   const base = dashboard.routeDemand[from] * .44 + dashboard.routeDemand[to] * .56;
   return Math.round(base * (.78 + (((fromIndex + 2) * 13 + (toIndex + 3) * 7) % 23) / 100));
@@ -234,7 +237,7 @@ function renderRoutes() {
     return showProvinceRoutes();
   }
   const city = activeFilters.region, focus = regionToken(city), { arrived, left } = cityRouteStats(city);
-  const ranking = (routes, mode) => routes.map(([start,end,count],index) => `<div class="route-rank"><b>${String(index+1).padStart(2,'0')}</b><span>${mode==='in'?`${start} → ${focus}`:`${focus} → ${end}`}</span><i style="--w:${count/routes[0][2]*100}%"></i><strong>${Math.round(count*dateFactor()*(typeFactors[activeFilters.type]||1)).toLocaleString('zh-CN')}</strong></div>`).join('');
+  const ranking = (routes, mode) => routes.map(([start,end,count],index) => `<button ${routeButton([start,end],count)} class="route-rank"><b>${String(index+1).padStart(2,'0')}</b><span>${mode==='in'?`${start} → ${focus}`:`${focus} → ${end}`}</span><i style="--w:${count/routes[0][2]*100}%"></i><strong>${countFmt(totalOnScreen(count))}</strong></button>`).join('');
   $('#routeTitle').textContent = '跨市住宿客流排名';
   $('#routeScope').textContent = `${city} · 来 / 走双向客流`;
   $('#routes').className = 'city-routes';
@@ -254,10 +257,144 @@ function renderOpportunity() {
   const rows = items => items.map(([name,value],index) => `<div class="gap-row"><b>${index+1}</b><span>${name}</span><i style="--w:${Math.min(100,value*3.1)}%"></i><strong>${value}%</strong></div>`).join('');
   content.innerHTML = `<div class="gap-summary"><article><span>未到访本市游客</span><strong>${count.toLocaleString('zh-CN')}<em>人</em></strong></article><article><span>占到访贵州游客</span><strong>${data.share}<em>%</em></strong></article></div><div class="gap-grid"><section class="gap-section"><h3>这些游客去了哪里</h3><p>到访其他市州，未到访${activeFilters.region}</p>${rows(data.cities)}</section><section class="gap-section"><h3>这些游客来自哪里</h3><p>到访贵州，未到访${activeFilters.region}</p>${rows(data.origins)}</section></div>`;
 }
-const routeFlow = ([start,end,count,note],city,mode,index) => `<article class="flow-row"><b>${String(index+1).padStart(2,'0')}</b><span class="node">${mode==='in'?start:regionToken(city)}</span><i>${mode}</i><span class="node focus">${mode==='in'?regionToken(city):end}</span><em>${Math.round(count*dateFactor()*(typeFactors[activeFilters.type]||1)).toLocaleString('zh-CN')} 人</em><small>${note}</small></article>`;
-function openRouteCity(city){const {arrived,left}=cityRouteStats(city);$('#routeDialogTitle').textContent=`${city}游客住宿路径`;$('#routeDialogScope').textContent=`${activeFilters.type} · ${activeFilters.startDate} 至 ${activeFilters.endDate}`;$('#routeDialogBody').innerHTML=`<button class="route-back" data-route-back>返回全部市州</button><section class="route-detail-grid"><article><h3>游客到访 · 向${city}汇聚</h3>${arrived.map((route,index)=>routeFlow(route,city,'in',index)).join('')}</article><article><h3>游客离开 · 从${city}出发</h3>${left.map((route,index)=>routeFlow(route,city,'out',index)).join('')}</article></section>`;}
-function openRouteOverview(){ $('#routeDialogTitle').textContent='游客住宿路径详情';$('#routeDialogScope').textContent=`${activeFilters.region} · ${activeFilters.type}`;$('#routeDialogBody').innerHTML=`<div class="route-city-list">${cityNames.map((city,index)=>{const {arrived,left}=cityRouteStats(city);const total=[...arrived,...left].reduce((sum,route)=>sum+route[2],0);return `<button data-route-city="${city}"><b>${String(index+1).padStart(2,'0')}</b><span>${city}</span><em>${Math.round(total*dateFactor()*(typeFactors[activeFilters.type]||1)).toLocaleString('zh-CN')} 人</em><small>到访 8 个市州 / 离开 8 个市州</small></button>`;}).join('')}</div>`;}
-$('#routeDetail').addEventListener('click',()=>{activeFilters.region==='全省'?openRouteOverview():openRouteCity(activeFilters.region);$('#routeDialog').showModal();});
+
+function enableTrendReadout(period,values,occupancy,points,ratePoints){
+  const chart=$('#trendChart'),tip=$('#trendTip'),canvas=$('#trendCanvas')
+  const mode=activeTabs.period
+  chart.insertAdjacentHTML('beforeend',`<g id="trendMarker" visibility="hidden" pointer-events="none"><line y1="5" y2="117" stroke="#86c3db" stroke-dasharray="3 3"/><circle r="4.5" fill="#42f5d1" stroke="white"/><circle r="4.5" fill="#ffd252" stroke="white"/></g>`)
+  const marker=$('#trendMarker')
+  let index=points.length-1
+  const hide=()=>{tip.hidden=true;marker.setAttribute('visibility','hidden')}
+  function show(i){
+    index=limit(i,0,points.length-1)
+    const [x,y]=points[index]
+    const label=period.axis[index]
+    const when=mode==='day'?'2026年'+label.replace('/','月')+'日':mode==='month'?'2026年'+label:label+'年'
+    marker.setAttribute('transform',`translate(${x} 0)`)
+    marker.setAttribute('visibility','visible')
+    marker.children[1].setAttribute('cy',y)
+    marker.children[2].setAttribute('cy',ratePoints[index][1])
+    tip.innerHTML=`<b>${when}</b><span>接待人次 <strong>${countFmt(Math.round(values[index]*10000))} 人次</strong></span><span>入住率 <strong>${occupancy[index].toFixed(1)}%</strong></span>`
+    tip.hidden=false
+    const box=canvas.getBoundingClientRect()
+    const pixel=(new DOMPoint(x,0).matrixTransform(chart.getScreenCTM()).x-box.left)*canvas.clientWidth/box.width
+    const side=pixel<canvas.clientWidth/2?pixel+14:pixel-tip.offsetWidth-14
+    tip.style.left=limit(side,2,canvas.clientWidth-tip.offsetWidth-2)+'px'
+  }
+  function track(e){
+    const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(chart.getScreenCTM().inverse()).x
+    show(Math.round((x-points[0][0])/(points.at(-1)[0]-points[0][0])*(points.length-1)))
+  }
+  hide()
+  chart.onpointermove=track
+  chart.onpointerdown=track
+  chart.onpointerleave=hide
+  chart.onfocus=()=>show(index)
+  chart.onblur=hide
+  chart.onkeydown=e=>{
+    if(e.key==='Escape')hide()
+    if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+      e.preventDefault()
+      show(e.key==='Home'?0:e.key==='End'?points.length-1:index+(e.key==='ArrowLeft'?-1:1))
+    }
+  }
+}
+
+// Attribute each whole traveller to a day once, so totals remain additive across date filters.
+const routeWeights=seasonal.reduce((acc,day)=>{acc.push(acc.at(-1)+day/(42*.72));return acc},[0])
+function routeVolume(base,first,last){
+  const scale=base*(typeFactors[activeFilters.type]||1)
+  return Math.round(routeWeights[last+1]*scale)-Math.round(routeWeights[first]*scale)
+}
+function totalOnScreen(base){
+  return routeVolume(base,calendar.indexOf(activeFilters.startDate),calendar.indexOf(activeFilters.endDate))
+}
+function routeButton(path,base){
+  return `type="button" data-trip="${path.join('→')}" data-volume="${base}" aria-haspopup="dialog"`
+}
+function routeFlow([start,end,base,note],index){
+  return `<button ${routeButton([start,end],base)} class="flow-row"><b>${String(index+1).padStart(2,'0')}</b><span class="node">${start}</span><span class="flow-arrow">→</span><span class="node focus">${end}</span><em>${countFmt(totalOnScreen(base))} 人</em><small>逐日明细 ›</small></button>`
+}
+function overviewNavigation(active){
+  return `<nav id="tripBrowse"><button type="button" data-show-trips aria-pressed="${active==='routes'}">热门路径</button><button type="button" data-route-back aria-pressed="${active==='cities'}">全部市州</button></nav>`
+}
+function openTripList(){
+  $('#routeDialogTitle').textContent='跨市住宿路径'
+  $('#routeDialogScope').textContent=`${activeFilters.startDate} 至 ${activeFilters.endDate} · ${activeFilters.type} · 点击路径查看逐日人数`
+  $('#routeDialogBody').innerHTML=overviewNavigation('routes')+`<section class="trip-catalog">${tripData().map(([path,base],i)=>`<button ${routeButton(path,base)}><b>${String(i+1).padStart(2,'0')}</b><span>${path.join(' → ')}</span><strong>${countFmt(totalOnScreen(base))} 人</strong></button>`).join('')}</section>`
+}
+let activeTrip
+const tripStart=$('#tripStart'),tripEnd=$('#tripEnd')
+function openTrip(button){
+  activeTrip=Number(button.dataset.volume)
+  $('#tripName').textContent=button.dataset.trip.split('→').join('  →  ')
+  $('#tripScope').textContent='跨市住宿路径 · '+activeFilters.type
+  $('#tripDialog').showModal()
+  resetTrip()
+}
+function resetTrip(){
+  tripStart.value=activeFilters.startDate
+  tripEnd.value=activeFilters.endDate
+  tripEnd.setCustomValidity('')
+  drawTrip()
+}
+function drawTrip(){
+  const first=calendar.indexOf(tripStart.value),last=calendar.indexOf(tripEnd.value)
+  if(first<0||last<first){
+    tripEnd.setCustomValidity('结束日期不能早于开始日期')
+    tripEnd.reportValidity()
+    return
+  }
+  const dates=calendar.slice(first,last+1)
+  const values=dates.map((_,i)=>routeVolume(activeTrip,first+i,first+i))
+  const n=values.length,total=values.reduce((s,v)=>s+v,0)
+  const max=Math.max(...values),peak=values.indexOf(max)
+  $('#tripStats').innerHTML=[['区间累计',total],['日均人数',Math.round(total/n)],['单日最高 · '+dates[peak],max]].map(([name,v])=>`<div>${name}<strong>${countFmt(v)} <small>人</small></strong></div>`).join('')
+  $('#tripDays').textContent=n+' 天'
+  const body=$('#tripDaily')
+  body.innerHTML=dates.map((date,i)=>`<tr data-step="${i}"><td><button type="button">${date}</button></td><td>${countFmt(values[i])}</td></tr>`).join('')
+  $('#tripScroll').scrollTop=0
+  const x=i=>n===1?299:55+i*488/(n-1),y=v=>178-146*v/Math.max(max,1)
+  const lines=[0,.5,1].map(k=>`<path d="M55 ${y(k*max)}H543" stroke="#26465d" stroke-dasharray="4 5"/><text x="46" y="${y(k*max)+4}" text-anchor="end">${countFmt(Math.round(k*max))}</text>`).join('')
+  const axis=[...new Set([0,Math.floor((n-1)/2),n-1])].map(i=>`<text x="${x(i)}" y="203" text-anchor="middle">${dates[i].slice(5)}</text>`).join('')
+  const poly=values.map((v,i)=>x(i)+','+y(v)).join(' ')
+  const dots=n<=20?values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="#49edd3"/>`).join(''):''
+  const plot=$('#tripPlot')
+  plot.innerHTML=`<svg viewBox="0 0 580 214" role="img" aria-label="每日跨市人数走势"><defs><linearGradient id="tripFill" x2="0" y2="1"><stop stop-color="#3cf6db" stop-opacity=".28"/><stop offset="1" stop-color="#3cf6db" stop-opacity="0"/></linearGradient></defs>${lines}${axis}<polygon points="${x(0)},178 ${poly} ${x(n-1)},178" fill="url(#tripFill)"/><polyline points="${poly}" fill="none" stroke="#49edd3" stroke-width="2.2" stroke-linejoin="round"/>${dots}<g id="tripFocus"><line y1="12" y2="178" stroke="#ffd270" stroke-dasharray="3 4"/><circle r="5" fill="#ffd270" stroke="white"/></g></svg>`
+  let current=0
+  function show(i){
+    current=i
+    const mark=$('#tripFocus')
+    mark.setAttribute('transform',`translate(${x(i)} 0)`)
+    mark.lastElementChild.setAttribute('cy',y(values[i]))
+    $('#tripPoint').textContent=dates[i]+'　'+countFmt(values[i])+' 人'
+    body.querySelector('.picked')?.classList.remove('picked')
+    body.rows[i].classList.add('picked')
+  }
+  const track=e=>{
+    const local=new DOMPoint(e.clientX,e.clientY).matrixTransform(plot.firstElementChild.getScreenCTM().inverse())
+    show(limit(Math.round((local.x-55)/488*(n-1)),0,n-1))
+  }
+  plot.onpointermove=track
+  plot.onclick=e=>{track(e);body.rows[current].scrollIntoView({block:'center'})}
+  body.onclick=e=>{const row=e.target.closest('[data-step]');if(row)show(+row.dataset.step)}
+  show(0)
+}
+$('#tripFilter').oninput=()=>tripEnd.setCustomValidity('')
+$('#tripFilter').onsubmit=e=>{e.preventDefault();drawTrip()}
+$('#tripReset').onclick=resetTrip
+$('#tripClose').onclick=()=>$('#tripDialog').close()
+for(const root of [$('#routes'),$('#routeDialogBody')]){
+  root.addEventListener('click',e=>{
+    const button=e.target.closest('[data-trip]')
+    if(button)openTrip(button)
+    if(e.target.closest('[data-show-trips]'))openTripList()
+  })
+}
+
+function openRouteCity(city){const {arrived,left}=cityRouteStats(city);$('#routeDialogTitle').textContent=`${city}游客住宿路径`;$('#routeDialogScope').textContent=`${activeFilters.type} · ${activeFilters.startDate} 至 ${activeFilters.endDate}`;$('#routeDialogBody').innerHTML=`<button class="route-back" data-route-back>返回全部市州</button><section class="route-detail-grid"><article><h3>游客到访 · 向${city}汇聚</h3>${arrived.map((route,index)=>routeFlow(route,index)).join('')}</article><article><h3>游客离开 · 从${city}出发</h3>${left.map((route,index)=>routeFlow(route,index)).join('')}</article></section>`;}
+function openRouteOverview(){ $('#routeDialogTitle').textContent='游客住宿路径详情';$('#routeDialogScope').textContent=`${activeFilters.startDate} 至 ${activeFilters.endDate} · ${activeFilters.type}`;$('#routeDialogBody').innerHTML=`${overviewNavigation('cities')}<div class="route-city-list">${cityNames.map((city,index)=>{const {arrived,left}=cityRouteStats(city);const total=[...arrived,...left].reduce((sum,route)=>sum+totalOnScreen(route[2]),0);return `<button data-route-city="${city}"><b>${String(index+1).padStart(2,'0')}</b><span>${city}</span><em>${countFmt(total)} 人</em><small>到访 8 个市州 / 离开 8 个市州</small></button>`;}).join('')}</div>`;}
+$('#routeDetail').addEventListener('click',()=>{activeFilters.region==='全省'?openTripList():openRouteCity(activeFilters.region);$('#routeDialog').showModal();});
 $('#routeDialogBody').addEventListener('click',event=>{const city=event.target.closest('[data-route-city]');const back=event.target.closest('[data-route-back]');if(city)openRouteCity(city.dataset.routeCity);if(back)openRouteOverview();});
 $('#closeRouteDialog').addEventListener('click',()=>$('#routeDialog').close());
 $('#routeDialog').addEventListener('click',event=>{if(event.target===$('#routeDialog'))$('#routeDialog').close();});

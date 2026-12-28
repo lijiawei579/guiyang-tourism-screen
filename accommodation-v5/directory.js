@@ -11,7 +11,7 @@ const catalogs={
  }),
  firms:gyFirms.map(([num,company,d,rooms,id,g,reg,sn])=>{
    const h=byId.get(id),s=starById.get(id)||starCatalog.find(t=>t.city==='贵阳市'&&t.num===sn+4)
-   return {id,name:h?.[1]||reg||company,d,company,city:'贵阳市',rooms:h?.[3]||rooms||s?.rooms,address:h?.[4]||s?.address,grade:s?.grade,g:starById.get(id)?.g||g}
+   return {id,name:h?.[1]||reg||s?.name||company,d,company,city:'贵阳市',rooms:h?.[3]||rooms||s?.rooms,address:h?.[4]||s?.address,grade:s?.grade,g:starById.get(id)?.g||g}
  })
 }
 const escapeText=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -189,7 +189,7 @@ function refresh(){
  const vTotal=summary(rows)
  $('#dirTitle').textContent=kind.value==='firms'?'规上酒店名录 · 限上住宿企业':kind.value==='stars'?'星级酒店名录':'全部酒店名录'
  $('#totals').innerHTML=[['筛选结果',countFmt(rows.length)+' 家'],['有报价',vTotal.has+' 家'],['有入住数据',vTotal.visits+' 家'],['入住人次',vTotal.visits?countFmt(sumGuests(rows)):'—'],['有效报价',vTotal.n+' 条'],['平均最低报价',cost(vTotal.avg)+' 元']].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')
- $('#sourceNote').textContent=({base:'基础库按门店 ID 统计，星级仅标注已匹配门店。',firms:'按限上企业统计，优先显示有报价或入住记录的企业。',stars:'全省276条去重为275家，未匹配不代表未营业。'})[kind.value]+' 零报价和缺报不计入均价。'
+ $('#sourceNote').textContent=({base:'基础库按门店 ID 统计，星级仅标注已匹配门店。',firms:'按限上企业统计，优先显示有报价或入住记录的企业。',stars:'全省276条去重为275家，福朋喜来登按五星计。未匹配不代表未营业。'})[kind.value]+' 零报价和缺报不计入均价。'
  page=0;drawPage()
 }
 function details(t){
@@ -200,7 +200,7 @@ function details(t){
 function drawPage(){
  const start=page*size
  $('#records').innerHTML=rows.slice(start,start+size).map((t,i)=>`<div><button class="hotel-line" data-item="${start+i}" aria-expanded="false">
- <span><strong>${escapeText(t.name)}</strong><small>${escapeText(t.company&&t.company!==t.name?t.company:t.address||'公开版已脱敏')}${t.company&&kind.value!=='firms'?' · 规上':''}</small></span>
+ <span><strong>${escapeText(t.name)}</strong><small>${escapeText(t.company&&t.company!==t.name?t.company:t.address||'未关联门店')}${t.company&&kind.value!=='firms'?' · 规上':''}</small></span>
  <span>${escapeText(t.city)}<small>${escapeText(t.d)}</small></span><span>${t.grade||'—'}</span><span>${t.rooms||'—'}</span><span>${t.visits==null?'—':countFmt(t.visits)}</span><span>${t.n?spark(t.quotes,days):'<small>'+escapeText(t.status&& !['仅有房价','两项均有'].includes(t.status)?t.status:'暂无报价')+'</small>'}</span><b>${t.n?cost(t.total/t.n):'—'}</b><span>⌄</span></button></div>`).join('')||'<p class="no-data">当前条件下暂无酒店，请调整筛选条件。</p>'
  $('#book').scrollTop=0
  $('#page').textContent=`${page+1} / ${Math.ceil(rows.length/size)||1}`

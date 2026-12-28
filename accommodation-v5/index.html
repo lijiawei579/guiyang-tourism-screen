@@ -12,7 +12,7 @@
 <body>
   <main class="screen" id="screen">
     <header class="topbar">
-      <div class="system-mark"><span>公开演示 · 酒店及企业名称已脱敏</span><em>ACCOMMODATION INTELLIGENCE · V5</em></div>
+      <div class="system-mark"><span>贵州住宿监测 · 演示版</span><em>ACCOMMODATION INTELLIGENCE · V5</em></div>
       <div class="title"><small>供给 · 接待 · 客源 · 流动 · 消费</small><h1>贵州省住宿业综合监测大屏</h1></div>
       <div class="clock"><span>数据最后更新</span><strong>2026-08-16</strong></div>
     </header>
@@ -96,16 +96,16 @@
       <label>市州<select id="cityScope"></select></label><label>区县<select id="district"></select></label>
       <label>星级<select id="grade"><option value="">全部星级</option><option value="any">已列入星级名录</option><option>五星级</option><option>四星级</option><option>三星级</option><option>二星级</option><option>一星级</option></select></label>
       <label>数据<select id="available"><option value="">全部状态</option><option value="price">有报价</option><option value="full">连续有报价</option><option value="guest">有入住</option><option value="both">同日有报价和入住</option><option value="none">无日数据</option><option value="matched">已匹配 ID</option><option>无正价</option><option>门店待核</option><option>缺市州对照</option><option>未定位门店</option></select></label>
-      <label class="query">搜索<input id="query" type="search" placeholder="酒店或企业编号"></label>
+      <label class="query">搜索<input id="query" type="search" placeholder="酒店或企业名称"></label>
       <button id="resetDir">重置</button>
     </div>
     <div id="totals"></div>
     <div id="book"><div class="hotel-line columns"><span>酒店 / 企业名称</span><span>市州 / 区县</span><span>星级</span><span>客房数</span><span>入住人次</span><span>报价走势</span><span>均价（元）</span><span></span></div><div id="records"></div></div>
     <div class="dir-bottom"><span id="sourceNote"></span><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
   </dialog>
-  <script src="inventory.js"></script>
-  <script src="stars.js"></script>
+  <script src="inventory.js?v=names1"></script>
+  <script src="stars.js?v=names1"></script>
   <script src="app.js?v=overview2"></script>
-  <script src="directory.js?v=price1"></script>
+  <script src="directory.js?v=names1"></script>
 </body>
 </html>

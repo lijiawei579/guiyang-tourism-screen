@@ -1,82 +1,55 @@
-const calendar=Array.from({length:365},(_,i)=>new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10))
-const sampleStart=calendar.indexOf('2026-08-10')
-const sampleDays=Array.from({length:7},(_,i)=>sampleStart+i)
-const isSample=i=>i>=sampleStart&&i<sampleStart+7
-const mean=a=>a.length?a.reduce((n,v)=>n+v,0)/a.length:null
-const limit=(v,min,max)=>Math.max(min,Math.min(max,v))
-const seasonal=calendar.map((date,i)=>{
-  const md=date.slice(5),month=Number(date.slice(5,7))-1
-  const day=new Date(date).getUTCDay()
-  const holiday=[['01-01','01-03'],['02-15','02-23'],['04-04','04-06'],['05-01','05-05'],['06-19','06-21'],['09-25','09-27'],['10-01','10-07']].some(([a,b])=>md>=a&&md<=b)
-  const base=[.43,.48,.51,.59,.63,.64,.79,.83,.61,.63,.49,.46]
-  const shift=(Number(date.slice(-2))-15)/31
-  const neighbor=base[(month+(shift<0?11:1))%12]
-  return limit(base[month]+Math.abs(shift)*(neighbor-base[month])+(holiday ? .25 : day===6 ? .099 : day===5 ? .067 : day===0 ? -.01 : -.035)+.022*Math.sin(i*.47),.29,.96)
-})
-const cityPremium={'贵阳市':1,'遵义市':.84,'安顺市':.87,'黔东南州':.91,'黔南州':.86,'毕节市':.73,'铜仁市':.8,'六盘水市':.81,'黔西南州':.76}
-const defaults={'五星级':910,'四星级':480,'三星级':278,'二星级':186,'一星级':138}
-const seedOf=name=>Array.from(name).reduce((s,c)=>(s*31+c.charCodeAt(0))%104729,13)
-const syntheticCache=new WeakMap()
-function modelFor(row){
-  if(syntheticCache.has(row))return syntheticCache.get(row)
-  const seed=seedOf(row.name),rooms=Number(row.rooms)||85
-  const rawPrices=prices.get(row.id)||[]
-  const observedRate=mean(rawPrices.filter(n=>n>0))
-  const observedGuests=mean((row.g||[]).filter(Number.isFinite))
-  const peak=observedRate||(defaults[row.grade]||320)*(cityPremium[row.city]||1)*(.8+.4*(seed%101)/100)
-  const occupancyBias=observedGuests==null?(seed%23-11)/120:limit(observedGuests/(rooms*1.64)-.83,-.24,.13)
-  const model=seasonal.map((season,i)=>{
-    const local=season+Math.sin(i*.117+seed)*.034+Math.sin(i*1.63+seed)*.043
-    const occ=limit(local+occupancyBias,.15,.988)
-    const rate=peak*(.47+.63*local+.042*Math.cos(seed+i*.57)+Math.max(0,local-.85)*.74)
-    const quote=Math.max(68,Math.round(rate))
-    const visits=Math.round(rooms*occ*(1.58+.09*Math.cos(i*.43+seed)))
-    return {quote,visits,occ}
-  })
-  syntheticCache.set(row,model)
-  return model
-}
-function quoteSeries(row,indices){
-  const star=row.grade&&(row.num?row:starById.get(row.id))
-  const observed=prices.get(row.id)
-  const model=star&&!indices.every(isSample)?modelFor(star):null
-  const quotes=[],guests=[]
-  for(const i of indices){
-    const j=i-sampleStart
-    const source=isSample(i)
-    quotes.push(source?observed?.[j]||null:model?.[i].quote??null)
-    guests.push(source?row.g?.[j]??null:model?.[i].visits??null)
-  }
-  return {quotes,guests}
-}
-function aggregateSeries(values,indices){
-  if(values.length<=14)return {values,labels:indices.map(i=>calendar[i].slice(5))}
-  const months=new Map()
-  indices.forEach((i,j)=>{
-    const key=calendar[i].slice(5,7)+'月'
-    if(!months.has(key))months.set(key,[])
-    if(Number.isFinite(values[j]))months.get(key).push(values[j])
-  })
-  return {labels:[...months.keys()],values:[...months.values()].map(a=>a.length?Math.round(mean(a)*100)/100:null)}
-}
-const modeledStay=indices=>1.32+mean(indices.map(i=>seasonal[i]))*.61
 function updateTrendModel(){
-  const scope=inScope(),focus=scope.at(-1)
-  const dayIndices=scope.length>=12?scope.slice(-12):Array.from({length:12},(_,j)=>limit(focus-11,0,353)+j)
-  const flows=seasonal.map((x,i)=>Math.round(264400*x*(1+.029*Math.sin(i*.17)))/10000)
-  const months=Array.from({length:12},(_,m)=>calendar.flatMap((date,i)=>Number(date.slice(5,7))===m+1?[i]:[]))
-  const total=ix=>ix.reduce((n,i)=>n+flows[i],0)
-  const occ=ix=>mean(ix.map(i=>seasonal[i]))*100
-  const yearTotal=total(calendar.map((_,i)=>i)),monthIx=Number(calendar[focus].slice(5,7))-1
-  const years=[.59,.75,.86,.93,1]
-  const entries=[
-   ['day',calendar[focus].slice(5)+' 接待',flows[focus],dayIndices.map(i=>flows[i]),dayIndices.map(i=>seasonal[i]*100),dayIndices.map(i=>calendar[i].slice(5).replace('-','/')),seasonal[focus]*100],
-   ['month',(monthIx+1)+'月接待',total(months[monthIx]),months.map(total),months.map(occ),months.map((_,i)=>i+1+'月'),occ(months[monthIx])],
-   ['year','全年接待',yearTotal,years.map(k=>yearTotal*k),years.map(k=>mean(seasonal)*100*(.62+.38*k)),years.map((_,i)=>String(2022+i)),mean(seasonal)*100]
-  ]
-  for(const [key,label,value,values,occupancy,axis,current] of entries){
-    Object.assign(dashboard.periods[key],{label,value,values,occupancy,axis,current,compare:key==='year'?'历年接待趋势':'全行业 · '+(key==='day'?'近 12 日':'2026 年')})
+  const scope=inScope()
+  refreshFlows()
+  // The check-in file covers all premises. Occupancy needs a separate, known room denominator.
+  const sample=['全部类型','酒店'].includes(activeFilters.type)?localRows('linked').filter(t=>t.rooms>0):[]
+  const capacity=calendar.map(()=>0),guests=calendar.map(()=>0)
+  for(const row of sample){
+    quoteSeries(row,allDates).guests.forEach((v,i)=>{
+      if(v==null)return
+      capacity[i]+=2*row.rooms
+      guests[i]+=v
+    })
   }
+  function rate(ix){
+    const denominator=ix.reduce((s,i)=>s+capacity[i],0)
+    return occupancyPercent(ix.reduce((s,i)=>s+guests[i],0),denominator)
+  }
+  const daily=scope.map(i=>[i])
+  const byPeriod=n=>{
+    const groups=new Map()
+    for(const i of scope){
+      const key=calendar[i].slice(0,n)
+      if(!groups.has(key))groups.set(key,[])
+      groups.get(key).push(i)
+    }
+    return [...groups.values()]
+  }
+  const months=byPeriod(7)
+  const entries=[
+    ['day',daily,i=>calendar[i].slice(5).replace('-','/'),'日'],
+    ['month',months,i=>Number(calendar[i].slice(5,7))+'月','月']
+  ]
+  for(const [key,groups,tick,unit] of entries){
+    const values=groups.map(ix=>{const n=scopeVisits(ix);return n==null?null:n/10000})
+    const occupancy=groups.map(rate),axis=groups.map(ix=>tick(ix[0]))
+    const flags=groups.map(ix=>key==='day'?holidayAt(ix[0])?.name||'':'')
+    const compare=key==='day'?'逐日接待':'逐月接待'
+    Object.assign(dashboard.periods[key],{title:unit+'接待人次与入住率趋势',values,occupancy,axis,flags,compare,
+      dates:groups.map(ix=>calendar[ix[0]]),offset:Math.max(0,groups.length-dayWindowSize),
+      label:axis.at(-1)+'接待',value:values.at(-1),current:occupancy.at(-1)})
+  }
+  const total=scopeVisits(scope), partial=scope.length!==calendar.length
+  const axis=visitorIndex.map((_,j)=>(2021+j)+'年')
+  const values=visitorIndex.map(v=>total==null?null:Math.round(total*v/visitorIndex.at(-1))/10000)
+  const current=rate(scope)
+  const span=scope.length===1?calendar[scope[0]].slice(5):calendar[scope[0]].slice(5)+' 至 '+calendar[scope.at(-1)].slice(5)
+  Object.assign(dashboard.periods.year,{
+    title:partial?'历年同期接待人次':'历年接待人次',axis,values,dates:axis,
+    occupancy:axis.map(()=>null),flags:axis.map(()=>partial?span:''),
+    compare:partial?'历年同期 · '+span:'2021 – 2026 年',
+    label:partial?'2026 同期接待':'2026 年接待',value:values.at(-1),current
+  })
 }
 const tripChains=[
  [['贵阳','安顺','黔西南'],4581],[['贵阳','黔南','黔东南'],3907],[['遵义','贵阳','安顺'],3292],
@@ -118,7 +91,7 @@ function beginTour(){
     const panel=el.closest('.panel')
     return paused||document.hidden||document.querySelector('dialog[open]')||panel.matches(':hover')||panel.querySelector(':focus-visible')||Date.now()<(until.get(panel)||0)
   }
-  const groups=['#supplyMode','.supply-tabs','[data-tab-group="period"]','[data-tab-group="operation"]','[data-tab-group="guestView"]']
+  const groups=['[data-tab-group="period"]','[data-tab-group="operation"]','[data-tab-group="guestView"]']
   function rotate(selector){
     const el=$(selector)
     if(!el||stopped(el))return
@@ -151,10 +124,9 @@ function beginTour(){
     beat++
     if(beat%4===0)advance('.stay-track')
     if(beat%3===0)advance('.trip-track')
-    if(beat%7===0)rotate(groups[1])
-    if(beat%32===23||beat%32===0)rotate(groups[0])
-    if(beat%10===6)rotate(groups[2])
-    if(beat%12===9)rotate(groups[3])
-    if(beat%9===8)rotate(groups[4])
+    if(beat%7===0&&activeFilters.type==='全部类型')rotate('.supply-tabs')
+    if(beat%10===6)rotate(groups[0])
+    if(beat%12===9)rotate(groups[1])
+    if(beat%9===8)rotate(groups[2])
   },1000)
 }

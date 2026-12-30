@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#161c37">
+<title>贵州省住宿业运行监测</title>
+<link rel="stylesheet" href="dashboard.css?v=b8b83c0eaa">
+<link rel="stylesheet" href="forecast.css?v=c9a4973036">
+</head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="#overview"><span class="logo">黔</span><span><b>贵州住宿业</b><small>运行监测分析</small></span></a>
+  <div class="nav-group">经营监测</div>
+  <nav aria-label="主要导航">
+    <a href="#overview" data-nav="overview"><span>⊞</span>运行总览</a>
+    <a href="#regional" data-nav="regional"><span>⌖</span>市州对比</a>
+    <a href="#structure" data-nav="structure"><span>▤</span>星级结构</a>
+    <a href="#revenue" data-nav="revenue"><span>¥</span>住宿营业额</a>
+    <a href="#forecast" data-nav="forecast"><span>↗</span>营业额预测</a>
+    <a href="#hotels" data-nav="hotels"><span>▦</span>重点酒店</a>
+    <a href="#sources" data-nav="sources"><span>◎</span>数据与口径</a>
+  </nav>
+  <div class="sidebar-foot"><span class="foot-mark">◇</span><div>省级专题分析<small>房价 08.31 · 入住 08.19</small></div></div>
+</aside>
+<main>
+  <header class="topbar"><div><span class="crumb-root">住宿业专题</span><span class="slash">/</span><span id="crumb">运行总览</span></div><div class="top-actions"><a id="backScreen" href="../index.html" class="quiet">← 返回大屏</a><button class="quiet" id="method">数据说明</button><button class="export" id="export"><span aria-hidden="true">↓</span> 导出明细</button></div></header>
+  <div class="workspace">
+    <section class="hero">
+      <div class="hero-art" aria-hidden="true"></div>
+      <div class="hero-content"><div class="hero-meta"><span class="pulse"></span> <span id="area">贵州省</span> <span class="hairline"></span> <span id="hero-period">2026 年全年</span> <span class="model-tag" id="data-tag"></span></div><h1 id="page-title">住宿业运行监测</h1><p id="hero-description">入住人次、最低报价与住宿消费</p></div>
+      <div class="hero-stats"><strong id="hero-count">09</strong><span id="hero-label">覆盖市州</span></div>
+    </section>
+    <section class="filters" aria-label="分析筛选">
+      <div class="filter-inputs">
+        <label>统计期间<select id="period"></select></label>
+        <label>从<input type="date" id="start" min="2026-01-01" max="2026-12-31"></label>
+        <label>至<input type="date" id="end" min="2026-01-01" max="2026-12-31"></label>
+        <label>市州<select id="city"></select></label>
+        <label id="county-field">区县<select id="county"></select></label>
+        <label id="scope-field">统计范围<select id="scope"></select></label>
+        <label id="tier-field">星级<select id="tier"></select></label>
+        <label id="type-field">住宿类型<select id="type"></select></label>
+        <label id="scenario-field">情景<select id="scenario"></select></label>
+        <button class="reset" id="reset">↺ 重置</button>
+      </div>
+    </section>
+    <div id="view" aria-live="polite"></div>
+    <footer><span>贵州省住宿业运行监测</span><span>2026 年 · 入住更新至 8 月 19 日，报价更新至 8 月 31 日</span></footer>
+  </div>
+</main>
+<dialog id="dialog" aria-labelledby="method-title"><div class="dialog-body">
+  <div class="section-head"><h2 id="method-title">数据说明</h2><button id="close-dialog" class="quiet" aria-label="关闭">✕</button></div>
+  <p>8 月 1–19 日有入住记录，8 月 1–31 日有报价。其余日期来自季节、星期与节假日模型；已覆盖日期的缺报不补零。</p>
+  <p>全量接待、全量报价和关联门店的范围不同。入住率按每间 2 人换算，住宿消费预测默认涵盖酒店、民宿、客栈及其他住宿场所，不代表实收。</p>
+  <a href="#sources" id="open-sources">查看统计范围与计算公式 →</a>
+</div></dialog>
+<script src="../guizhou-county-data.js?v=4884cc335d"></script>
+<script src="../inventory.js?v=7ec047fbd4"></script>
+<script src="../star-register.js?v=0e404657d8"></script>
+<script src="../august-data.js?v=1c34e57fc2"></script>
+<script src="../supply-data.js?v=260833fae5"></script>
+<script src="../shared.js?v=181184e790"></script>
+<script src="../market-revenue.js?v=b0b89fbe99"></script>
+<template id="forecast-template">
+<section id="projection">
+<div class="title"><p id="coverage"></p><button id="help" class="link">预测口径</button></div>
+<section id="stats"></section>
+<section class="card trend"><div class="title"><h2>月度营业额</h2><span class="legend">情景范围</span><span id="unit"></span></div><div id="plot"></div><div id="readout"></div></section>
+<section class="card list"><div class="title"><h2>全年营业额分布</h2><button class="link" id="all">全部档位</button></div>
+<div id="bands"></div>
+<div class="tools"><h2 id="count"></h2><input type="search" placeholder="搜索场所名称或区县" aria-label="搜索场所名称或区县" id="search"><select id="sort" aria-label="排序"><option value="desc">营业额从高到低</option><option value="gap">最接近 200 万</option><option value="days">匹配天数优先</option></select><button id="download" hidden>导出明细 ↓</button></div>
+<div class="scroll"><table><thead><tr><th>场所名称 / 所在地</th><th>匹配天数</th><th>房间数</th><th>年均出租率</th><th>平均成交价</th><th>客房收入</th><th>全年营业额</th><th>距 200 万</th><th>查看</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="pages"></div></section>
+<p class="note">金额为经营预测，未经财务核验。200 万元按单店比较，企业是否达限需按法人合并核实。</p>
+
+<dialog id="modal" aria-labelledby="heading"><div class="title"><h2 id="heading"></h2><button id="close" aria-label="关闭">关闭 ×</button></div><div id="content"></div></dialog>
+</section>
+</template>
+<script src="../forecast.js?v=9e8545dcc7"></script>
+<script src="forecast-view.js?v=e1bae5da3c"></script>
+<script src="dashboard.js?v=529e88eb97"></script>
+</body>
+</html>

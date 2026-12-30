@@ -4,31 +4,6 @@ const scaleScreen = () => $('#screen').style.setProperty('--screen-scale', Math.
 addEventListener('resize', scaleScreen);
 scaleScreen();
 
-const cityNames = ['贵阳市', '遵义市', '安顺市', '黔东南州', '黔南州', '毕节市', '铜仁市', '六盘水市', '黔西南州'];
-const cityAdcodes = {
-  '贵阳市': '520100',
-  '六盘水市': '520200',
-  '遵义市': '520300',
-  '安顺市': '520400',
-  '毕节市': '520500',
-  '铜仁市': '520600',
-  '黔西南州': '522300',
-  '黔东南州': '522600',
-  '黔南州': '522700'
-};
-const countyCatalog = {
-  '贵阳市': ['南明区', '云岩区', '花溪区', '乌当区', '白云区', '观山湖区', '清镇市', '修文县', '息烽县', '开阳县'],
-  '遵义市': ['红花岗区', '汇川区', '播州区', '赤水市', '仁怀市', '桐梓县', '绥阳县', '湄潭县', '习水县', '余庆县'],
-  '安顺市': ['西秀区', '平坝区', '普定县', '镇宁县', '关岭县', '紫云县'],
-  '黔东南州': ['凯里市', '黄平县', '施秉县', '镇远县', '黎平县', '从江县', '榕江县', '雷山县'],
-  '黔南州': ['都匀市', '福泉市', '荔波县', '贵定县', '瓮安县', '龙里县', '惠水县', '罗甸县'],
-  '毕节市': ['七星关区', '大方县', '黔西市', '金沙县', '织金县', '纳雍县', '威宁县', '赫章县'],
-  '铜仁市': ['碧江区', '万山区', '江口县', '石阡县', '思南县', '德江县', '沿河县', '松桃县'],
-  '六盘水市': ['钟山区', '六枝特区', '水城区', '盘州市'],
-  '黔西南州': ['兴义市', '兴仁市', '普安县', '晴隆县', '贞丰县', '望谟县', '册亨县', '安龙县']
-};
-const regionFactors = { '全省': 1, '贵阳市': .196, '遵义市': .129, '安顺市': .119, '黔东南州': .154, '黔南州': .1, '毕节市': .088, '铜仁市': .078, '六盘水市': .055, '黔西南州': .081 };
-const typeFactors = { '全部类型': 1, '酒店': .61, '民宿': .3, '客栈及其他': .09 };
 const colors = ['#28efff', '#42f5d1', '#ffd252', '#1678ff', '#ff8a5c', '#7288ff', '#55b9ff', '#9bf4b2', '#d67cff'];
 const dashboard = {
   cities: [
@@ -37,25 +12,10 @@ const dashboard = {
     ['铜仁市', 60.5, 1.93, 1430], ['六盘水市', 43.1, 1.51, 2960], ['黔西南州', 47.6, 1.39, 1280]
   ],
   cityStay: [['黔东南州', 2.16], ['黔西南州', 2.04], ['六盘水市', 1.96], ['安顺市', 1.89], ['贵阳市', 1.84], ['黔南州', 1.78], ['遵义市', 1.72], ['铜仁市', 1.67], ['毕节市', 1.61]],
-  supply: {
-    total: 26440,
-    active: 15826,
-    beds: 642180,
-    categories: {
-      hotel: { label: '酒店', total: 12162, active: 8942, beds: 408720, share: 46, gradeLabel: '星级酒店', grades: [['五星', 9], ['四星', 79], ['三星', 113]] },
-      homestay: { label: '民宿', total: 11105, active: 5108, beds: 173460, share: 42, gradeLabel: '等级民宿', grades: [['金山级', 99], ['银山级', 174], ['青山级', 365]] },
-      other: { label: '客栈及其他住宿类场所', shortLabel: '客栈及其他', total: 3173, active: 1776, beds: 60000, share: 12 }
-    }
-  },
   periods: {
-    day: { label: '昨日接待人次', value: 24.8, unit: '万人次', compare: '较去年同期 +8.6%', title: '日接待人次与入住率趋势', values: [12.2, 13.8, 12.9, 15.1, 16.4, 15.8, 17.3, 18.6, 19.2, 18.7, 20.4, 21.3, 22.8, 24.8], occupancy: [51.8, 53.2, 52.6, 54.8, 56.1, 55.7, 57.4, 58.8, 59.6, 58.9, 60.4, 61.2, 62.1, 63.5], axis: ['08/07', '08/08', '08/09', '08/10', '08/11', '08/12', '08/13', '08/14', '08/15', '08/16', '08/17', '08/18', '08/19', '08/20'] },
-    month: { label: '上月接待人次', value: 412.6, unit: '万人次', compare: '较去年同期 +12.4%', title: '月接待人次与入住率趋势', values: [238, 252, 267, 281, 296, 305, 318, 326, 341, 354, 348, 362, 371, 378, 386, 395, 404, 412.6], occupancy: [48.6, 49.8, 51.2, 52.4, 54.8, 56.2, 55.4, 57.1, 58.3, 57.6, 55.8, 56.9, 58.7, 59.6, 60.8, 61.7, 62.4, 63.5], axis: ['25/03', '25/04', '25/05', '25/06', '25/07', '25/08', '25/09', '25/10', '25/11', '25/12', '26/01', '26/02', '26/03', '26/04', '26/05', '26/06', '26/07', '26/08'] },
-    year: { label: '本年接待人次', value: 3568.4, unit: '万人次', compare: '较去年同期 +15.2%', title: '年接待人次与入住率趋势', values: [1286, 1468, 1672, 1956, 1834, 2216, 2594, 2910, 3188, 3402, 3568.4], occupancy: [46.2, 48.5, 50.4, 53.6, 42.8, 49.7, 54.9, 57.8, 60.2, 62.1, 63.5], axis: ['2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'] }
-  },
-  consumption: {
-    year: { label: '本年旅游消费', value: 222.18, unit: '亿元', compare: '较去年同期 +12.6% · 银联' },
-    month: { label: '上月旅游消费', value: 110.88, unit: '亿元', compare: '较去年同期 +9.8% · 银联' },
-    day: { label: '昨日旅游消费', value: 3.82, unit: '亿元', compare: '银联日更新' }
+    day: { title: '日接待人次与入住率趋势' },
+    month: { title: '月接待人次与入住率趋势' },
+    year: { title: '年接待人次与入住率趋势' }
   },
   profile: {
     source: [['省内游客', 37.5, '#1678ff'], ['省外游客', 61.3, '#42f5d1'], ['境外游客', 1.2, '#ffd252']],
@@ -64,7 +24,6 @@ const dashboard = {
     ages: [['18岁以下', 5, '#7288ff'], ['18-24岁', 18, '#42f5d1'], ['25-35岁', 30, '#ffd252'], ['35-45岁', 22, '#28efff'], ['45岁以上', 25, '#91b7ff']],
     genders: [['女', 51.4, '#ffd252'], ['男', 48.6, '#42f5ff']]
   },
-  price: [['150元以下', 24], ['150–300元', 38], ['300–450元', 22], ['450–600元', 11], ['600元以上', 5]],
   preference: {
     '离店时间': [['00:00-6:00', 1, '#ff6670'], ['6:00-10:00', 46, '#ffd252'], ['10:00-14:00', 35, '#68ef73'], ['14:00-16:00', 10, '#42f5d1'], ['16:00-00:00', 8, '#39b6ff']],
     '入住时间': [['00:00-6:00', 2, '#ff6670'], ['6:00-10:00', 10, '#ffd252'], ['10:00-14:00', 30, '#68ef73'], ['14:00-16:00', 25, '#42f5d1'], ['16:00-00:00', 33, '#39b6ff']]
@@ -84,8 +43,9 @@ const dashboard = {
   }
 };
 
-const activeFilters = { county:'', region: '全省', type: '全部类型', startDate: '2026-01-01', endDate: '2026-12-31' };
-const activeTabs = { supply: 'hotel', period: 'day', operation: 'price', guestPanel: 'structure', guestStructure: 'source', guestSource: 'inside' };
+
+const supplyTabFor=type=>({'民宿':'homestay','客栈及其他':'other'})[type]||'hotel'
+const activeTabs = { supply:'hotel', period: 'day', operation: 'price', guestPanel: 'structure', guestStructure: 'source', guestSource: 'inside' };
 const mapDrill = {
   get level(){return activeFilters.county?'county':activeFilters.region==='全省'?'province':'city'},
   get city(){return activeFilters.region==='全省'?null:activeFilters.region},
@@ -93,86 +53,112 @@ const mapDrill = {
 };
 const selectedDays = () => Math.max(1, Math.round((new Date(activeFilters.endDate) - new Date(activeFilters.startDate)) / 86400000) + 1);
 const dateFactor = () => inScope().reduce((s,i)=>s+seasonal[i],0)/(42*.72);
-const scopeFactor = () => (regionFactors[activeFilters.region] || 1) * (typeFactors[activeFilters.type] || 1);
-const flowFactor = () => scopeFactor() * dateFactor();
 const regionToken = region => region.replace(/市|州/g, '').replace('苗族侗族自治', '').replace('布依族苗族自治', '');
 const cityShortName = name => name.replace('苗族侗族自治州', '州').replace('布依族苗族自治州', '州');
 const heatColor = heat => heat >= 80 ? '#00eefa' : heat >= 70 ? '#1678ff' : heat >= 60 ? '#0d55d8' : heat >= 50 ? '#0a3c8c' : '#082b61';
 const conicSegments = items => { let cursor = 0; return items.map(([, value, color]) => { const start = cursor; cursor += value; return `${color} ${start}% ${cursor}%`; }).join(','); };
-const occupancySeries = (focused=false) => {
-  const period = dashboard.periods[activeTabs.period];
-  const cityHeat = dashboard.cities.find(([name]) => name === activeFilters.region)?.[1] || 68;
-  const regionOffset = activeFilters.region === '全省' ? 0 : (cityHeat - 68) * .12;
-  const typeOffset = { '全部类型': 0, '酒店': 2.2, '民宿': -1.3, '客栈及其他': -2.4 }[activeFilters.type] || 0;
-  return (focused?[period.current]:period.occupancy).map(value => Math.min(88, Math.max(35, value + regionOffset + typeOffset)));
-};
-const currentOccupancy = () => occupancySeries(true)[0];
-const occupancyCompare = () => '';
-const stayValue = () => modeledStay(inScope());
-const trendMetricItems = () => {
-  const period = dashboard.periods[activeTabs.period];
-  const factor = scopeFactor();
-  return [
-    [period.label, (period.value * factor).toFixed(factor < .2 ? 2 : 1), '万人次', ''],
-    ['入住率', currentOccupancy().toFixed(1), '%', occupancyCompare()],
-    ['平均入住天数', stayValue().toFixed(2), '天', '']
+function renderTrendMetrics(period) {
+  const visitors = Number.isFinite(period.value) ? Math.round(period.value * 10000) : null;
+  const items = [
+    [period.label, visitors != null && visitors < 10000 ? visitors : period.value, visitors != null && visitors < 10000 ? '人次' : '万人次', 2],
+    [activeTabs.period==='year'?'2026 入住率':'入住率', period.current, '%', 1],
+    [activeTabs.period==='year'?'2026 平均入住天数':'平均入住天数', modeledStay(activeTabs.period==='day'?period.dates.map(d=>calendar.indexOf(d)):inScope()), '天', 2]
   ];
-};
-
-function renderTrendMetrics() {
-  $('#trendMetrics').innerHTML = trendMetricItems().map(([label, value, unit, note]) => `<article><span>${label}</span><strong>${Number(value).toLocaleString('zh-CN')}<em>${unit}</em></strong><small>${note}</small></article>`).join('');
+  $('#trendMetrics').innerHTML = items.map(([label, value, unit, digits]) => {
+    const formatted = Number.isFinite(value) ? value.toLocaleString('zh-CN', { maximumFractionDigits: digits }) + '<em>' + unit + '</em>' : '—';
+    return `<article><span>${label}</span><strong>${formatted}</strong></article>`;
+  }).join('');
 }
 
-function renderLegacySupply() {
-  const content = $('#supplyContent');
-  const supply = dashboard.supply;
-  const factor = regionFactors[activeFilters.region] || 1;
-  const categories = Object.entries(supply.categories);
-  const current = supply.categories[activeTabs.supply];
-  const number = value => Math.round(value * factor).toLocaleString('zh-CN');
-  const gradeTotal = current.grades?.reduce((sum, [, value]) => sum + value, 0) || 0;
-  const detail = current.grades
-    ? `<div class="supply-grade-detail"><article class="supply-grade-total"><span>${current.gradeLabel}</span><strong>${number(gradeTotal)}<em>家</em></strong><small>占${current.label}总数 ${(gradeTotal / current.total * 100).toFixed(1)}%</small></article><div class="supply-grade-list">${current.grades.map(([name, value]) => `<span><i>${name}</i><b>${number(value)}家</b></span>`).join('')}</div></div>`
-    : `<div class="supply-other-note"><strong>经营基础盘</strong><span>在营率 ${(current.active / current.total * 100).toFixed(1)}%</span><span>床位占全行业 ${(current.beds / supply.beds * 100).toFixed(1)}%</span></div>`;
-  content.innerHTML = `<div class="supply-combined"><section class="supply-overall"><article class="supply-total"><span>住宿类场所总数</span><strong>${number(supply.total)}<em>家</em></strong></article><div class="supply-share"><div class="supply-share-head"><span>场所类型构成</span><b>总量视角</b></div><div class="supply-segments">${categories.map(([, item], index) => `<i style="--w:${item.share}%;--c:${colors[index]}"></i>`).join('')}</div><div class="supply-share-legend">${categories.map(([, item], index) => `<span><i style="--c:${colors[index]}"></i>${item.shortLabel || item.label}<b>${item.share}%</b></span>`).join('')}</div></div></section><section class="supply-detail"><div class="supply-tabs" data-tab-group="supply">${categories.map(([key, item]) => `<button class="${key === activeTabs.supply ? 'active' : ''}" data-tab="${key}">${item.shortLabel || item.label}</button>`).join('')}</div><div class="supply-detail-body"><div class="supply-detail-head"><strong>${current.label}</strong><span>分类经营口径</span></div><div class="supply-detail-metrics"><article><span>场所总数</span><strong>${number(current.total)}<em>家</em></strong></article><article><span>在营数</span><strong>${number(current.active)}<em>家</em></strong></article><article><span>床位数</span><strong>${number(current.beds)}<em>张</em></strong></article></div>${detail}</div></section></div>`;
-  content.querySelector('[data-tab-group="supply"]').addEventListener('click', event => {
-    const button = event.target.closest('[data-tab]');
-    if (!button) return;
-    activeTabs.supply = button.dataset.tab;
-    renderLegacySupply();
-  });
+const dayWindowSize=30
+let trendDrag=null
+function shiftTrend(start){
+  const full=dashboard.periods.day
+  const next=limit(start,0,Math.max(0,full.axis.length-dayWindowSize))
+  if(next===full.offset)return
+  full.offset=next
+  drawTrend()
 }
-
+function visibleTrend(){
+  const full=dashboard.periods[activeTabs.period]
+  if(activeTabs.period!=='day')return full
+  const period={...full}
+  for(const key of ['axis','values','occupancy','flags','dates']){
+    period[key]=full[key].slice(full.offset,full.offset+dayWindowSize)
+  }
+  const end=period.axis.at(-1)
+  period.label=end+' 接待'
+  period.value=period.values.at(-1)
+  period.current=period.occupancy.at(-1)
+  const range=period.axis.length===1?end:period.axis[0]+' – '+end
+  period.compare=range
+  return period
+}
 function drawTrend() {
-  const period = dashboard.periods[activeTabs.period];
-  const values = period.values.map(value => value * scopeFactor());
-  const occupancyValues = occupancySeries();
-  renderTrendMetrics();
-  const width = 490;
-  const height = 122, padX = 14, padY = 15;
-  const min = Math.min(...values) * .92, max = Math.max(...values) * 1.05;
-  const points = values.map((value, index) => [padX + index * (width - padX * 2) / (values.length - 1), height - padY - (value - min) / (max - min) * (height - padY * 2)]);
-  const occupancyPoints = occupancyValues.map((value, index) => [padX + index * (width - padX * 2) / (occupancyValues.length - 1), height - padY - (value - 35) / 55 * (height - padY * 2)]);
-  const line = points.map(point => point.join(',')).join(' ');
-  const occupancyLine = occupancyPoints.map(point => point.join(',')).join(' ');
-  const area = `${padX},${height - padY} ${line} ${width - padX},${height - padY}`;
-  $('#trendTitle').textContent = period.title;
+  const period=visibleTrend()
+  const scrolling=activeTabs.period==='day'&&dashboard.periods.day.axis.length>dayWindowSize
+  const prev=$('#prevDays'),next=$('#nextDays')
+  prev.hidden=next.hidden=!scrolling
+  prev.disabled=!scrolling||!period.offset
+  next.disabled=!scrolling||period.offset+dayWindowSize>=dashboard.periods.day.axis.length
+  prev.onclick=()=>shiftTrend(period.offset-dayWindowSize)
+  next.onclick=()=>shiftTrend(period.offset+dayWindowSize)
+  $('#trendChart').style.cursor=scrolling?(trendDrag?'grabbing':'grab'):'crosshair'
+  const {values, occupancy, axis} = period;
+  renderTrendMetrics(period);
+  const width = 490, height = 122, padX = 14, padY = 15;
+  const x = i => axis.length < 2 ? width / 2 : padX + i * (width - 2 * padX) / (axis.length - 1);
+  const valid = values.filter(Number.isFinite);
+  const low = valid.length ? Math.min(...valid) * .92 : 0;
+  const high = Math.max(.0001, ...valid) * 1.05;
+  const rateMax = Math.max(100, ...occupancy.filter(Number.isFinite));
+  const project = (series, min, max) => axis.map((_, i) => [x(i), Number.isFinite(series[i])
+    ? height - padY - (series[i] - min) / (max - min) * (height - padY * 2) : null]);
+  const points = project(values, low, high);
+  const ratePoints = project(occupancy, 0, rateMax);
+  // Missing records break the line. Keep a dot for each isolated observation.
+  function plot(series, color, dashed) {
+    const segments = [];
+    series.forEach((point, i) => {
+      if (point[1] == null) return;
+      if (series[i-1]?.[1] == null) segments.push([]);
+      segments.at(-1).push(point);
+    });
+    return segments.map(segment => {
+      const line = segment.join(' ');
+      const [endX, endY] = segment.at(-1);
+      const dot = `<circle cx="${endX}" cy="${endY}" r="3.5" fill="${color}" stroke="#fff"/>`;
+      if (segment.length === 1) return dot;
+      const area = dashed ? '' : `<polygon points="${segment[0][0]},${height-padY} ${line} ${endX},${height-padY}" fill="url(#trendArea)"/>`;
+      return area + `<polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" ${dashed ? 'stroke-dasharray="5 3"' : ''}/>` + dot;
+    }).join('');
+  }
+  const hasRate = occupancy.some(Number.isFinite);
+  $('.trend-legend .occupancy').style.display = hasRate ? '' : 'none';
+  $('#trendTitle').textContent = hasRate ? period.title : period.title.replace('与入住率','');
   $('#trendCompare').textContent = period.compare;
-  $('#trendChart').setAttribute('viewBox', `0 0 ${width} ${height}`);
-  $('#trendChart').innerHTML = `<defs><linearGradient id="trendArea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#42f5d1" stop-opacity=".28"/><stop offset="1" stop-color="#42f5d1" stop-opacity="0"/></linearGradient></defs><path d="M${padX} 34H${width-padX}M${padX} 66H${width-padX}M${padX} 98H${width-padX}" stroke="rgba(91,213,220,.1)"/><polygon points="${area}" fill="url(#trendArea)"/><polyline points="${line}" fill="none" stroke="#42f5d1" stroke-width="2"/><polyline points="${occupancyLine}" fill="none" stroke="#ffd252" stroke-width="2" stroke-dasharray="5 3"/><circle cx="${points.at(-1)[0]}" cy="${points.at(-1)[1]}" r="3.5" fill="#42f5d1" stroke="#fff"/><circle cx="${occupancyPoints.at(-1)[0]}" cy="${occupancyPoints.at(-1)[1]}" r="3.5" fill="#ffd252" stroke="#fff"/>`;
-  enableTrendReadout(period,values,occupancyValues,points,occupancyPoints)
+  const chart = $('#trendChart');
+  chart.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  chart.setAttribute('aria-label', $('#trendTitle').textContent+(scrolling?'，左右拖动或按 PageUp、PageDown 翻页':''));
+  chart.innerHTML = `<defs><linearGradient id="trendArea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#42f5d1" stop-opacity=".28"/><stop offset="1" stop-color="#42f5d1" stop-opacity="0"/></linearGradient></defs><path d="M${padX} 34H${width-padX}M${padX} 66H${width-padX}M${padX} 98H${width-padX}" stroke="rgba(91,213,220,.1)"/>` +
+    plot(points,'#42f5d1',false) + plot(ratePoints,'#ffd252',true);
+  enableTrendReadout(period, values, occupancy, points, ratePoints);
   $('#trendCanvas').style.width = '100%';
-  $('#trendAxis').innerHTML = period.axis.map(label => `<span>${label}</span>`).join('');
+  const ticks = Math.min(axis.length, activeTabs.period === 'day' ? 7 : 12);
+  $('#trendAxis').style.justifyContent = ticks < 2 ? 'center' : 'space-between';
+  $('#trendAxis').innerHTML = Array.from({length:ticks}, (_,i) =>
+    `<span>${axis[Math.round(i * (axis.length - 1) / Math.max(1,ticks - 1))]}</span>`
+  ).join('');
 }
 
-const countyNames = city => window.GUIZHOU_COUNTY_GEOJSON?.[cityAdcodes[city]]?.features?.map(feature => feature.properties.name) || countyCatalog[city] || [];
+
 const countyValue = (city, index, base = 18) => Math.round((base + ((cityNames.indexOf(city) + 3) * 7 + Math.max(0, index) * 11) % 27) * 10) / 10;
 const countyRanking = city => countyNames(city).map((name, index) => [name, countyValue(city, index)]).sort((a, b) => b[1] - a[1]);
 const cityFromSource = { 贵阳: '贵阳市', 遵义: '遵义市', 毕节: '毕节市', 黔东南: '黔东南州', 安顺: '安顺市', 黔南: '黔南州' };
 const outsideCityMap = { 广东: '贵阳市', 四川: '遵义市', 重庆: '黔东南州', 湖南: '铜仁市', 浙江: '贵阳市', 广西: '黔南州', 江苏: '安顺市', 湖北: '毕节市' };
 const guestSourceRows = mode => {
-  if (mapDrill.level === 'county') return [['本区县游客', 56.8], ['省内其他地区', 28.4], ['省外游客', 14.8]];
   if (mode === 'outside') return dashboard.profile.outside;
+  if (mapDrill.level === 'county') return [['本区县游客', 56.8], ['省内其他地区', 43.2]];
   if (mapDrill.level === 'city') return countyRanking(mapDrill.city);
   return dashboard.profile[mode].map(([name, value]) => [name, value, mode === 'inside' ? cityFromSource[name] : outsideCityMap[name]]);
 };
@@ -192,17 +178,22 @@ function renderGuest() {
   }
   if (activeTabs.guestPanel === 'structure' && activeTabs.guestStructure === 'source') {
     const items = dashboard.profile.source;
-    const periodValue = inScope().reduce((s,i)=>s+seasonal[i]*26.44,0)*scopeFactor();
-    const formatCount = value => `${(periodValue * value / 100).toFixed(2)}万人次`;
+    const visits = scopeVisits(inScope());
+    const formatCount = value => {
+      if (visits == null) return '—';
+      const n = Math.round(visits * value / 100);
+      return n < 10000 ? countFmt(n) + '人次' : (n / 10000).toFixed(2) + '万人次';
+    };
     const rankingMarkup = (title, share, rows) => {
       const max = Math.max(...rows.map(([, value]) => value), 1);
-      return `<section class="guest-source-column"><header><strong>${title}</strong><span>${formatCount(share)} · ${share.toFixed(1)}%</span></header><div class="guest-source-list">${rows.map(([name, value, city], index) => { const drillAttribute = title.includes('省外') ? '' : mapDrill.level === 'city' ? `data-source-county="${name}"` : `data-source-city="${city || ''}"`; return `<button class="guest-source-row" ${drillAttribute}><b>${String(index + 1).padStart(2, '0')}</b><span>${name}</span><i style="--w:${value / max * 100}%"></i><strong>${formatCount(value)}</strong></button>`; }).join('')}</div></section>`;
+      const weight=Math.max(100,rows.reduce((sum,r)=>sum+r[1],0));
+      return `<section class="guest-source-column"><header><strong>${title}</strong><span>${formatCount(share)} · ${share.toFixed(1)}%</span></header><div class="guest-source-list">${rows.map(([name, value, city], index) => { const drillAttribute = title.includes('省外') ? '' : mapDrill.level === 'city' ? `data-source-county="${name}"` : `data-source-city="${city || ''}"`; return `<button class="guest-source-row" ${drillAttribute}><b>${String(index + 1).padStart(2, '0')}</b><span>${name}</span><i style="--w:${value / max * 100}%"></i><strong>${formatCount(value*share/weight)}</strong></button>`; }).join('')}</div></section>`;
     };
     const insideRows = guestSourceRows('inside');
     const outsideRows = guestSourceRows('outside');
     const insideShare = items.find(([name]) => name === '省内游客')?.[1] || 0;
     const outsideShare = items.find(([name]) => name === '省外游客')?.[1] || 0;
-    content.innerHTML = `<div class="guest-combined"><section class="guest-source-overview"><div class="guest-source-overview-head"><strong>客源结构</strong><span>住宿接待客流构成 · ${mapDrill.level === 'province' ? '全省' : mapDrill.county || mapDrill.city}</span></div><div class="guest-source-segments">${items.map(([, value, color]) => `<i style="--w:${value}%;--c:${color}"></i>`).join('')}</div><div class="guest-source-legend">${items.map(([name, value, color]) => `<span><i style="--c:${color}"></i>${name}<b>${value}%</b></span>`).join('')}</div></section><div class="guest-source-rankings">${rankingMarkup('省内游客排行', insideShare, insideRows)}${rankingMarkup('省外游客排行', outsideShare, outsideRows)}</div></div>`;
+    content.innerHTML = `<div class="guest-combined"><section class="guest-source-overview"><div class="guest-source-overview-head"><strong>客源结构</strong><span>${mapDrill.level === 'province' ? '全省' : mapDrill.county || mapDrill.city}</span></div><div class="guest-source-segments">${items.map(([, value, color]) => `<i style="--w:${value}%;--c:${color}"></i>`).join('')}</div><div class="guest-source-legend">${items.map(([name, value, color]) => `<span><i style="--c:${color}"></i>${name}<b>${value}%</b></span>`).join('')}</div></section><div class="guest-source-rankings">${rankingMarkup('省内游客排行', insideShare, insideRows)}${rankingMarkup('省外游客排行', outsideShare, outsideRows)}</div></div>`;
     return;
   }
   if (activeTabs.guestPanel === 'structure') {
@@ -266,15 +257,21 @@ function enableTrendReadout(period,values,occupancy,points,ratePoints){
   let index=points.length-1
   const hide=()=>{tip.hidden=true;marker.setAttribute('visibility','hidden')}
   function show(i){
+    if (!points.length) return
     index=limit(i,0,points.length-1)
     const [x,y]=points[index]
     const label=period.axis[index]
-    const when=mode==='day'?'2026年'+label.replace('/','月')+'日':mode==='month'?'2026年'+label:label+'年'
+    const when=mode==='year'?label:period.dates[index].slice(0,4)+'年'+(mode==='day'?label.replace('/','月')+'日':label)
     marker.setAttribute('transform',`translate(${x} 0)`)
     marker.setAttribute('visibility','visible')
-    marker.children[1].setAttribute('cy',y)
-    marker.children[2].setAttribute('cy',ratePoints[index][1])
-    tip.innerHTML=`<b>${when}</b><span>接待人次 <strong>${countFmt(Math.round(values[index]*10000))} 人次</strong></span><span>入住率 <strong>${occupancy[index].toFixed(1)}%</strong></span>`
+    for (const [circle,cy] of [[marker.children[1], y], [marker.children[2], ratePoints[index][1]]]) {
+      circle.style.display = cy == null ? 'none' : ''
+      if (cy != null) circle.setAttribute('cy', cy)
+    }
+    const flag = period.flags?.[index]
+    const visitors = values[index] == null ? '—' : countFmt(Math.round(values[index]*10000)) + ' 人次'
+    const rate = occupancy[index] == null ? '—' : occupancy[index].toFixed(1) + '%'
+    tip.innerHTML=`<b>${when}</b>${flag ? ' · ' + escapeText(flag) : ''}<span>接待人次 <strong>${visitors}</strong></span>${mode==='year'?'':'<span>入住率 <strong>'+rate+'</strong></span>'}`
     tip.hidden=false
     const box=canvas.getBoundingClientRect()
     const pixel=(new DOMPoint(x,0).matrixTransform(chart.getScreenCTM()).x-box.left)*canvas.clientWidth/box.width
@@ -282,17 +279,45 @@ function enableTrendReadout(period,values,occupancy,points,ratePoints){
     tip.style.left=limit(side,2,canvas.clientWidth-tip.offsetWidth-2)+'px'
   }
   function track(e){
+    if (points.length < 2) return show(0)
     const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(chart.getScreenCTM().inverse()).x
     show(Math.round((x-points[0][0])/(points.at(-1)[0]-points[0][0])*(points.length-1)))
   }
   hide()
-  chart.onpointermove=track
-  chart.onpointerdown=track
+  const movable=mode==='day'&&dashboard.periods.day.axis.length>dayWindowSize
+  chart.onpointermove=e=>{
+    if(trendDrag?.id!==e.pointerId)return track(e)
+    const delta=Math.round((trendDrag.x-e.clientX)*dayWindowSize/trendDrag.width)
+    if(delta||trendDrag.moved){
+      trendDrag.moved=true
+      hide()
+      shiftTrend(trendDrag.start+delta)
+    }
+  }
+  chart.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return
+    track(e)
+    if(!movable)return
+    trendDrag={id:e.pointerId,x:e.clientX,start:period.offset,width:chart.getBoundingClientRect().width}
+    chart.setPointerCapture(e.pointerId)
+    chart.style.cursor='grabbing'
+  }
+  chart.onpointerup=chart.onpointercancel=chart.onlostpointercapture=e=>{
+    if(trendDrag?.id!==e.pointerId)return
+    trendDrag=null
+    chart.style.cursor='grab'
+  }
   chart.onpointerleave=hide
   chart.onfocus=()=>show(index)
   chart.onblur=hide
   chart.onkeydown=e=>{
     if(e.key==='Escape')hide()
+    if(movable&&['PageUp','PageDown','Home','End'].includes(e.key)){
+      e.preventDefault()
+      shiftTrend(e.key==='Home'?0:e.key==='End'?Infinity:period.offset+(e.key==='PageUp'?-30:30))
+      chart.onfocus()
+      return
+    }
     if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
       e.preventDefault()
       show(e.key==='Home'?0:e.key==='End'?points.length-1:index+(e.key==='ArrowLeft'?-1:1))
@@ -399,13 +424,6 @@ $('#routeDialogBody').addEventListener('click',event=>{const city=event.target.c
 $('#closeRouteDialog').addEventListener('click',()=>$('#routeDialog').close());
 $('#routeDialog').addEventListener('click',event=>{if(event.target===$('#routeDialog'))$('#routeDialog').close();});
 
-let supplyView='overview'
-$('#supplyMode').onclick=e=>{
-  const button=e.target.closest('[data-view]')
-  if(!button)return
-  supplyView=button.dataset.view
-  renderSupply()
-}
 $('#guestContent').onclick=e=>{
   const {sourceCity,sourceCounty}=e.target.closest('[data-source-city],[data-source-county]')?.dataset||{}
   if(sourceCity)navigate(sourceCity)
@@ -418,11 +436,17 @@ $('#opportunityContent').onclick=e=>{
 function navigate(region,county=''){
   Object.assign(activeFilters,{region,county:region==='全省'?'':county})
   $('#regionFilter').value=region
+  updateAnalysisLink()
   const label=[region,currentDistrict()].filter(Boolean).join(' · ')
   $('#currentRegionLabel').textContent=label
-  $('#coverage').textContent='星级旅游饭店'
-  $('#allYear').classList.toggle('selected',inScope().length===365)
-  $('#realWeek').classList.toggle('selected',inScope().length===7&&inScope().every(isSample))
+  const scope=inScope()
+  $('#timeMode').textContent='2026 · '+selectedPeriod(scope).label
+  for(const b of document.querySelectorAll('#filterForm [data-period]')){
+    const p=screenPeriods[b.dataset.period]
+    const selected=p.from===activeFilters.startDate&&p.to===activeFilters.endDate
+    b.classList.toggle('selected',selected)
+    b.setAttribute('aria-pressed',String(selected))
+  }
   updateTrendModel()
   $('#scopeSummary').textContent=label+' · '+activeFilters.type+' ｜ '+activeFilters.startDate+' 至 '+activeFilters.endDate
   $('#mapBack').disabled=province()
@@ -453,14 +477,20 @@ function applyRange(start,end){
   $('#endDate').value=end
   $('#filterForm').requestSubmit()
 }
-$('#allYear').onclick=()=>applyRange(calendar[0],calendar.at(-1))
-$('#realWeek').onclick=()=>applyRange('2026-08-10','2026-08-16')
+for(const b of document.querySelectorAll('#filterForm [data-period]'))b.onclick=()=>{
+  const {from,to}=screenPeriods[b.dataset.period]
+  applyRange(from,to)
+}
+function updateAnalysisLink(){
+  $('#analysisLink').href=Forecast.link('analysis/index.html',$('#coverage').value)+(activeTabs.operation==='forecast'?'#forecast':'')
+}
+$('#coverage').onchange=()=>{renderMetrics();if(['revenue','forecast'].includes(activeTabs.operation))renderOperation();updateAnalysisLink()}
 $('#filterForm').onsubmit=e=>{
   e.preventDefault()
   const startDate=$('#startDate').value
   if($('#endDate').value<startDate)$('#endDate').value=startDate
   activeFilters.type=$("#typeFilter").value
-  activeTabs.supply=({"酒店":"hotel","民宿":"homestay","客栈及其他":"other"})[activeFilters.type]||activeTabs.supply
+  activeTabs.supply=supplyTabFor(activeFilters.type)
   Object.assign(activeFilters,{startDate,endDate:$('#endDate').value})
   navigate($('#regionFilter').value,$('#regionFilter').value===activeFilters.region?currentDistrict():'')
 }
@@ -470,9 +500,8 @@ $$('[data-tab-group]').forEach(group=>group.onclick=e=>{
   const key=group.dataset.tabGroup
   activeTabs[key]=button.dataset.tab
   group.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===button))
-  if(key==='operation')renderOperation()
+  if(key==='operation'){renderOperation();updateAnalysisLink()}
   else if(key==='period'){drawTrend();renderGuest()}
-  else if(key==='supply')renderSupply()
   else if(key==='guestView'){
     activeTabs.guestStructure=button.dataset.tab
     renderGuest()
@@ -506,41 +535,49 @@ function renderMap() {
   $('#mapLabels').innerHTML=mapFeatures.map(feature=>{const fallback=featureBounds(feature);const [lng,lat]=feature.properties.centroid||feature.properties.center||[(fallback.minLng+fallback.maxLng)/2,(fallback.minLat+fallback.maxLat)/2];const [x,y]=project(lng,lat);return `<text class="county-label" data-label="${feature.properties.name}" style="pointer-events:all;cursor:pointer" x="${x}" y="${y+3}">${feature.properties.name}</text>`;}).join('');
 }
 
-const fullWeek=sampleDays
 const empty=msg=>'<div class="unreported">'+msg+'</div>'
-function periodReport(hotels,indices){
-  const list=hotels.map(t=>numbers(t,indices))
-  const daily=indices.map((i,j)=>{
-    let amount=0,pairs=0,visits=0,reporting=0
-    for(const t of list){
-      const guests=t.guests[j]
-      if(guests==null)continue
-      visits+=guests
-      reporting++
-      if(t.quotes[j]>0){
-        pairs++
-        amount+=guests*t.quotes[j]/2
-      }
-    }
-    return {date:daysGY[i].slice(5).replace('-','/'),visits:reporting?visits:null,amount:pairs?amount:null,pairs,reporting}
-  })
-  const count=key=>daily.reduce((s,t)=>s+(t[key]??0),0)
-  const pairs=count('pairs'),daysReported=daily.filter(t=>t.reporting).length
-  return {...summary(list),list,daily,pairs,daysReported,reporting:count('reporting'),
-    guests:daysReported?count('visits'):null,amount:pairs?count('amount'):null}
+function showDailyReport(indices){
+  const report=marketReport(indices)
+  const projection=Forecast.current('all')
+  const format=(v,fmt=countFmt)=>v==null?'—':fmt(v)
+  $('#dailyTitle').textContent=(currentDistrict()||activeFilters.region)+' · 住宿经营日报'
+  $('#dailyScope').textContent=calendar[indices[0]]+' 至 '+calendar[indices.at(-1)]+'　接待 '+format(report.guests)+
+    ' 人次　有效报价 '+countFmt(report.n)+' 条　均价 '+cost(report.avg)+' 元　同店同日 '+countFmt(report.pairedGuests)+' 人次'
+  $('#dailyRows').innerHTML=report.daily.map(({index:i,n,visits,avg,pairs,pairedGuests,amount})=>{
+    const fields=[calendar[i],format(visits),format(n||null),format(avg,cost),format(pairs?pairedGuests:null),format(projection.rows.length?projection.daily[i].amount:null,cost)]
+    return '<tr>'+fields.map(s=>'<td>'+s+'</td>').join('')+'</tr>'
+  }).join('')
+  $('#dailyReport').showModal()
+  $('#dailyReport .daily-scroll').scrollTop=0
+}
+$('#closeDaily').onclick=()=>$('#dailyReport').close()
+$('#kpis').onclick=e=>{
+  if(e.target.closest('[data-projection]')){
+    const group=$('#coverage').value
+    return openIncome(Forecast.current(group),true,group,-1)
+  }
+  const b=e.target.closest('[data-daily]')
+  if(b)showDailyReport(inScope())
 }
 function renderMetrics(){
-  const hotels=localRows('stars'),indices=inScope(),r=periodReport(hotels,indices)
-  const week=indices.length===7&&indices.every(isSample)?r:periodReport(hotels,fullWeek)
+  const group=$('#coverage').value
+  const all=group==='all',indices=inScope()
+  const r=all?marketReport(indices):periodReport(localRows(group).filter(h=>matchesStayType(h)),indices)
+  const period=selectedPeriod(indices)
+  const projection=Forecast.current(group)
+  const amount=projection.rows.length?projection.full.total:null
+  const predictedVisits=projection.rows.reduce((sum,r)=>sum+r.visits,0)
+  const note=period.span+' · '+Forecast.label(group)
+  const groupLabel=group==='stars'?'星级饭店':'关联门店'
   const n=v=>v==null?'—':countFmt(v)
   const set=[
-    ['总入住人数',n(r.guests),'人次',r.visits+' 家有入住记录','guest'],
-    ['平均单日入住人数',cost(r.daysReported?r.guests/r.daysReported:null),'人次',r.daysReported+' 天有记录','guest'],
-    ['当周酒店入住总人数',n(week.guests),'人次','2026.08.10 — 08.16','guest',true],
-    ['总住宿消费（估算）',cost(r.amount==null?null:r.amount/(r.amount>=1e8?1e8:1e4)),r.amount>=1e8?'亿元':'万元',n(r.pairs)+' 条同店同日记录','both'],
-    ['平均酒店日价',cost(r.avg),'元/间夜',n(r.n)+' 条有效最低报价','price'],
-    ['当周酒店入住价格',cost(week.avg),'元/间夜','2026.08.10 — 08.16','price',true]]
-  $('#kpis').innerHTML=set.map(([name,value,unit,note,state,fixed],i)=>
-    `<button class="kpi sample-kpi ${i>2?'kpi-consumption':''}" data-book="stars" data-state="${state}" ${fixed?'data-week':''}>
-    <span>${name}</span><strong>${value}<em>${unit}</em></strong><small>${note} ↗</small></button>`).join('')
+    ['总入住人次',n(r.guests),'人次',all?(activeFilters.type==='全部类型'?'全量入住 · 逐日汇总':'按住宿类型'):groupLabel+' · '+r.visits+' 家','guest'],
+    ['平均单日入住人次',cost(r.daysReported?r.guests/r.daysReported:null),'人次',r.daysReported+' 天有效','guest'],
+    ['入住人次预测',n(amount==null?null:predictedVisits),'人次',note,'projection'],
+    ['住宿消费预测',cost(amount==null?null:amount/(amount>=1e8?1e8:1e4)),amount>=1e8?'亿元':'万元',amount==null?'暂无匹配场所':Forecast.label(group)+' · '+n(projection.rows.length)+' 家','projection'],
+    ['平均每日报价',cost(r.avg),'元/间夜',r.n?(all&&province()&&activeFilters.type!=='全部类型'?'贵阳名录 · ':'')+n(r.n)+' 条报价':'暂无可定位报价','price'],
+    ['入住均价预测',cost(projection.full.sold?projection.full.room/projection.full.sold:null),'元/间夜',note,'projection']]
+  $('#kpis').innerHTML=set.map(([name,value,unit,note,state,stayType],i)=>
+    `<button class="kpi sample-kpi ${i>2?'kpi-consumption':''}" ${state==='projection'?'data-projection':all&&state!=='both'?'data-daily':'data-book="'+(all?'linked':group)+'"'} data-state="${state}" ${value==='—'?'disabled':''} data-stay-type="${stayType||activeFilters.type}">
+    <span>${name}</span><strong>${value}<em>${unit}</em></strong><small>${note}${value==="—"?"":" ↗"}</small></button>`).join('')
 }

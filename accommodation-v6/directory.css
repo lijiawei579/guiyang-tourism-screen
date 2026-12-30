@@ -134,8 +134,8 @@
 #kpis .sample-kpi span{color:#d8edf9}
 #kpis .sample-kpi strong{color:var(--aqua)}
 #kpis .kpi-consumption strong{color:var(--gold)}
-.clock #tourControl,#filterForm #allYear,#filterForm #realWeek{color:#bdeeff;background:#082b47;border:1px solid #246383;padding:0 12px;height:31px;font:14px "Microsoft YaHei UI"}
-#filterForm #allYear.selected,#filterForm #realWeek.selected,#tourControl:hover{color:#65ffe8;background:#0b4b58;border-color:#1dcdc7}
+.clock #tourControl,#filterForm #allYear{color:#bdeeff;background:#082b47;border:1px solid #246383;padding:0 12px;height:31px;font:14px "Microsoft YaHei UI"}
+#filterForm #allYear.selected,#tourControl:hover{color:#65ffe8;background:#0b4b58;border-color:#1dcdc7}
 #coverage,#periodLabel{color:#ffda80}
 #screen .commandbar nav{white-space:nowrap}
 #screen .commandbar nav span:first-child{color:#ffda80}
@@ -296,3 +296,89 @@
 #tripDaily tr{cursor:pointer}
 #tripDaily .picked,#tripDaily tr:hover{background:#11445c;color:#64ffea}
 @media(max-width:850px){.trip-columns,.trip-catalog{grid-template-columns:1fr}#tripStats{gap:5px}#tripStats div{padding:8px}#tripStats strong{font-size:1.4em}}
+#screen .clock strong{font:600 16px "Microsoft YaHei UI",sans-serif;letter-spacing:0;white-space:nowrap}
+#screen .clock span{font-size:14px}
+#screen #filterForm button[type=button],#screen #coverage{background:#082b47;border:1px solid #246383;color:#bdeeff;padding:0 10px;height:31px;font:14px "Microsoft YaHei UI",sans-serif;cursor:pointer}
+#screen #filterForm button.selected,#screen #filterForm button[type=button]:hover{color:#65ffe8;background:#0b4b58;border-color:#1dcdc7}
+#screen #coverage{color:#ffda80}
+#screen #coverage option{background:#082b47}
+#screen .commandbar form{gap:6px}
+#screen .trend-panel .trend-head>span{white-space:nowrap}
+#screen .trend-panel .trend-legend{white-space:nowrap}
+#trendTip{width:226px}
+#hotelDates{gap:9px}
+#hotelDates button{padding-inline:.65em}
+#screen .supply-grade-list{grid-template-columns:repeat(var(--grade-count,3),minmax(0,1fr));gap:3px}
+#screen .supply-grade-list span{height:100%;min-height:0;align-content:center}
+#screen .supply-grade-detail{grid-template-rows:minmax(0,1fr)}
+#screen .supply-grade-total{min-height:0}
+#screen .guest-source-row{grid-template-columns:16px 54px minmax(10px,1fr) 93px;gap:3px;padding:0 4px}
+#screen .guest-source-row span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#screen .guest-source-row strong{font-size:12px;text-align:right}
+#screen .guest-source-list{overflow-x:hidden}
+#dailyReport{width:min(1090px,94vw);max-height:90vh;background:#08233b;color:#d5efff;border:1px solid #2d7196;padding:20px 24px;font:15px/1.55 "Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+#dailyReport::backdrop{background:#020c19bf;backdrop-filter:blur(4px)}
+#dailyReport header{display:flex;align-items:center;justify-content:space-between}
+#dailyReport h2{margin:0;font-size:21px}
+#dailyReport button{background:#0d3451;border:1px solid #356589;color:#def4ff;padding:7px 12px;cursor:pointer}
+#dailyReport p{color:#63e8df}
+#dailyReport footer{color:#acccde;margin-top:14px}
+.daily-scroll{max-height:57vh;overflow:auto;scrollbar-color:#29708a #071e32;scrollbar-width:thin}
+.daily-scroll table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+.daily-scroll :is(th,td){padding:8px 12px;border-bottom:1px solid #184863}
+.daily-scroll th{background:#103d58;color:#aaddfa;position:sticky;top:0}
+.daily-scroll tr:hover{background:#103d58}
+.daily-scroll tr td:first-child{color:#8ae5dc}
+.daily-scroll tr td:last-child{color:#ffdc86}
+#kpis button:disabled{cursor:default}
+#kpis button:disabled strong{color:#7d9bb2}
+#screen .commandbar #analysisLink{display:inline-flex;align-items:center;height:31px;padding:0 14px;margin-left:6px;background:linear-gradient(110deg,#0b445a,#062945);color:#67fff1;border:1px solid #2e9fbb;text-decoration:none;font-size:15px;letter-spacing:1px}
+#screen .commandbar #analysisLink:hover,#screen .commandbar #analysisLink:focus-visible{background:#10526a;border-color:#67fff1}
+#screen .trend-range{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;color:#b7e2ef}
+.trend-range button{width:24px;height:22px;line-height:16px;padding:0;background:#09304e;border:1px solid #23627a;border-radius:4px;color:#68ead5;font-size:19px;cursor:pointer}
+.trend-range button[hidden]{display:none}
+.trend-range button:disabled{opacity:.4;cursor:default}
+.trend-range button:not(:disabled):hover{background:#125473}
+#trendChart{user-select:none}
+#supplyContent [data-book]{cursor:pointer}
+#supplyContent [data-book]:hover,#supplyContent [data-book]:focus-visible{outline:1px solid var(--cyan);outline-offset:-1px}
+#supplyContent .supply-detail-head [data-book]{color:var(--cyan)}
+#supplyContent .supply-share-legend{grid-template-columns:1fr 1fr 1.45fr}
+#screen .structure-panel [data-tab-group="operation"] button{padding-inline:10px;white-space:nowrap}
+#operationContent:has(.turnover-chart){padding-block:6px}
+.turnover-chart{display:grid;grid-template-rows:repeat(4,minmax(0,1fr)) 25px;height:100%;font-variant-numeric:tabular-nums}
+.turnover-row{display:grid;align-items:center;grid-template-columns:115px minmax(0,1fr) 57px 68px;gap:10px;text-decoration:none;color:#e3f1ff;font-size:15px;padding:0 5px}
+.turnover-row i{height:7px;background:linear-gradient(90deg,var(--tint) var(--portion),#183e56 var(--portion));border-radius:3px}
+.turnover-row b,.turnover-row strong{text-align:right}
+.turnover-row b{font-weight:500}
+.turnover-row strong{color:var(--tint);font-size:17px}
+.turnover-row:hover,.turnover-row:focus-visible{background:#144563}
+.turnover-foot{display:flex;justify-content:space-between;align-items:center;color:#a0c3d7;font-size:13px;padding-inline:5px}
+.turnover-foot button{font-size:14px;text-decoration:none;color:var(--cyan)}
+.turnover-foot button:hover{text-decoration:underline}
+#screen .structure-panel [data-tab-group="operation"] button{padding-inline:7px}
+#screen #operationTitle{white-space:nowrap;font-size:19px}
+.turnover-chart.forecast-chart{grid-template-rows:30px repeat(4,minmax(0,1fr)) 21px}
+.forecast-head{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#113e5d,#123c5a44);padding:0 6px;text-decoration:none;color:#d6e9fe;font-size:15px}
+.forecast-head b{color:#6ffbed;font-size:21px}
+.forecast-chart .turnover-row{grid-template-columns:110px minmax(0,1fr) 79px 65px;white-space:nowrap}
+.forecast-head:hover{background:#155474}
+.forecast-chart .turnover-row strong{line-height:1.1}
+#screen #filterForm [data-period]{white-space:nowrap;padding-inline:9px}
+.turnover-chart button{border:0;background:transparent;cursor:pointer;font-family:inherit}
+.turnover-chart button.turnover-row{width:100%;text-align:left;grid-template-columns:110px minmax(0,1fr) 79px 65px;white-space:nowrap}
+.turnover-chart button.forecast-head{background:linear-gradient(90deg,#113e5d,#123c5a44)}
+.turnover-chart button:is(.turnover-row,.forecast-head):is(:hover,:focus-visible){background:#155474}
+#directory .filters[hidden],#hotelProfile [hidden]{display:none}
+#directory.is-income .hotel-line{grid-template-columns:minmax(180px,1fr) 12% 7% 7% 11% 12% 15% 3%}
+#directory.is-income .hotel-line b{white-space:nowrap}
+#directory.is-income .columns span:last-child{font-size:inherit}
+#directory.is-income .hotel-line small{font-size:.85em}
+#hotelProfile.is-income #hotelStats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#hotelProfile.is-income #hotelStats strong{font-size:1.45em}
+#hotelProfile.is-income .hp-modules{grid-template-columns:1fr 1.1fr}
+#hotelProfile.is-income #hotelScroll :is(td,th){padding-inline:4px}
+@media(max-width:1000px){
+ #hotelProfile.is-income .hp-modules{grid-template-columns:1fr}
+ #hotelProfile.is-income #hotelStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
